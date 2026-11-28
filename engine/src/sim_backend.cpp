@@ -12,21 +12,21 @@ namespace ambivox {
 namespace {
 
 constexpr int kSynthesisRate = 22050;
-constexpr std::array<const char *, 4> kLanguages = {"en", "fr", "es", "it"};
+constexpr std::array<const char *, 6> kLanguages = {"en", "fr", "es", "it", "de", "pl"};
 
-constexpr std::array<std::array<const char *, 4>, 12> kLexicon = {{
-    {"hello", "bonjour", "hola", "ciao"},
-    {"world", "monde", "mundo", "mondo"},
-    {"thanks", "merci", "gracias", "grazie"},
-    {"friend", "ami", "amigo", "amico"},
-    {"water", "eau", "agua", "acqua"},
-    {"house", "maison", "casa", "casa"},
-    {"night", "nuit", "noche", "notte"},
-    {"sea", "mer", "mar", "mare"},
-    {"voice", "voix", "voz", "voce"},
-    {"two", "deux", "dos", "due"},
-    {"and", "et", "y", "e"},
-    {"yes", "oui", "sí", "sì"},
+constexpr std::array<std::array<const char *, 6>, 12> kLexicon = {{
+    {"hello", "bonjour", "hola", "ciao", "hallo", "cześć"},
+    {"world", "monde", "mundo", "mondo", "welt", "świat"},
+    {"thanks", "merci", "gracias", "grazie", "danke", "dzięki"},
+    {"friend", "ami", "amigo", "amico", "freund", "przyjaciel"},
+    {"water", "eau", "agua", "acqua", "wasser", "woda"},
+    {"house", "maison", "casa", "casa", "haus", "dom"},
+    {"night", "nuit", "noche", "notte", "nacht", "noc"},
+    {"sea", "mer", "mar", "mare", "meer", "morze"},
+    {"voice", "voix", "voz", "voce", "stimme", "głos"},
+    {"two", "deux", "dos", "due", "zwei", "dwa"},
+    {"and", "et", "y", "e", "und", "i"},
+    {"yes", "oui", "sí", "sì", "ja", "tak"},
 }};
 
 int language_index(const std::string & lang) {

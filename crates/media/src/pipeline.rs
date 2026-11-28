@@ -1033,7 +1033,7 @@ mod tests {
         let pipeline = pipeline(false);
         let (sink, _frames) = mpsc::sync_channel(16);
         assert!(
-            matches!(pipeline.open(5, "en", "de", false, "", sink.clone()), Err(OpenError::UnsupportedLanguage(l)) if l == "de")
+            matches!(pipeline.open(5, "en", "ja", false, "", sink.clone()), Err(OpenError::UnsupportedLanguage(l)) if l == "ja")
         );
         assert!(
             matches!(pipeline.open(6, "en", "fr", false, "robot", sink.clone()), Err(OpenError::UnsupportedVoice(v)) if v == "robot")

@@ -55,3 +55,23 @@ fr-es-01 | fr | es | Tu viens avec nous au cinéma ce soir ? | ¿Vienes con noso
 fr-es-02 | fr | es | J'ai oublié mon parapluie dans le bus. | Olvidé mi paraguas en el autobús.
 fr-it-01 | fr | it | Tu viens avec nous au cinéma ce soir ? | Vieni con noi al cinema stasera?
 fr-it-02 | fr | it | J'ai oublié mon parapluie dans le bus. | Ho dimenticato l'ombrello sull'autobus.
+de-en-01 | de | en | Guten Morgen, hast du gut geschlafen? | Good morning, did you sleep well?
+de-en-02 | de | en | Kannst du mir bitte das Salz geben? | Can you pass me the salt, please?
+de-en-03 | de | en | Wir treffen uns morgen vor dem Bahnhof. | We'll meet in front of the station tomorrow.
+de-en-04 | de | en | Es tut mir leid, ich habe den Bus verpasst. | I'm sorry, I missed the bus.
+en-de-01 | en | de | Where is the nearest pharmacy? | Wo ist die nächste Apotheke?
+en-de-02 | en | de | Thank you so much for your help. | Vielen Dank für deine Hilfe.
+en-de-03 | en | de | I'm going to be a little late. | Ich komme ein bisschen später.
+en-de-04 | en | de | We had a wonderful time in Berlin. | Wir hatten eine wunderbare Zeit in Berlin.
+pl-en-01 | pl | en | Dzień dobry, jak się masz? | Good morning, how are you?
+pl-en-02 | pl | en | Czy możesz mi podać sól? | Can you pass me the salt?
+pl-en-03 | pl | en | Spotkajmy się jutro przed dworcem. | Let's meet in front of the station tomorrow.
+pl-en-04 | pl | en | Przepraszam, spóźniłam się na autobus. | I'm sorry, I missed the bus.
+en-pl-01 | en | pl | Where is the nearest pharmacy? | Gdzie jest najbliższa apteka?
+en-pl-02 | en | pl | Thank you so much for your help. | Bardzo dziękuję za pomoc.
+en-pl-03 | en | pl | I'm going to be a little late. | Trochę się spóźnię.
+en-pl-04 | en | pl | We had a wonderful time in Krakow. | Świetnie spędziliśmy czas w Krakowie.
+fr-de-01 | fr | de | Tu viens avec nous au cinéma ce soir ? | Kommst du heute Abend mit uns ins Kino?
+fr-de-02 | fr | de | J'ai oublié mon parapluie dans le bus. | Ich habe meinen Regenschirm im Bus vergessen.
+fr-pl-01 | fr | pl | Tu viens avec nous au cinéma ce soir ? | Idziesz z nami dziś wieczorem do kina?
+fr-pl-02 | fr | pl | J'ai oublié mon parapluie dans le bus. | Zapomniałam parasola w autobusie.

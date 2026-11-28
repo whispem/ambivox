@@ -9,6 +9,14 @@
   The engine protocol moves to version 4, with the voice at the end of OPEN,
   and `ambivox_synthesize` takes the voice after the language.
   `ambivox-media synth --voice` speaks with either.
+- German and Polish join English, French, Spanish and Italian. opus has
+  direct models to and from English (opus-mt en-de, de-en, en-zlw and
+  tc-big zlw-en) and goes through English for the other pairs; TranslateGemma
+  covers them all. Voices: thorsten and kerstin for German, gosia and darkman
+  for Polish, all CC0. Run the models step again to fetch them.
+- sussurro.cpp moves to a revision that never picks the padding token while
+  decoding. Older opus models such as en-zlw rank it first at every step, and
+  their translations came out empty.
 
 ## 0.8.0
 

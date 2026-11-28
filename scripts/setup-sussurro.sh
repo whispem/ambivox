@@ -15,12 +15,14 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MODELS="${AMBIVOX_MODELS:-$ROOT/models}"
 THIRD_PARTY="$ROOT/third_party"
 SHERPA_VERSION="v1.13.8"
-SUSSURRO_REV="559bdbb6124e7b9f8ed63fb15e00bca33c66c4d9"
+SUSSURRO_REV="1f997a08931446a1da1f6ba8ff9dc4f8c9867236"
 VOICES=(
   en_US-ryan-medium en_US-amy-medium
   fr_FR-tom-medium fr_FR-siwis-medium
   es_ES-davefx-medium es_ES-sharvard-medium
   it_IT-paola-medium it_IT-riccardo-x_low
+  de_DE-thorsten-medium de_DE-kerstin-low
+  pl_PL-gosia-medium pl_PL-darkman-medium
 )
 TRANSLATION_MODELS=(
   "Helsinki-NLP/opus-mt-tc-big-itc-itc tc-itc-itc"
@@ -30,6 +32,10 @@ TRANSLATION_MODELS=(
   "Helsinki-NLP/opus-mt-tc-big-fr-en tc-fr-en"
   "Helsinki-NLP/opus-mt-tc-big-it-en tc-it-en"
   "Helsinki-NLP/opus-mt-es-en es-en"
+  "Helsinki-NLP/opus-mt-en-de en-de"
+  "Helsinki-NLP/opus-mt-de-en de-en"
+  "Helsinki-NLP/opus-mt-en-zlw en-zlw"
+  "Helsinki-NLP/opus-mt-tc-big-zlw-en tc-zlw-en"
 )
 LANGUAGE_MODELS=(
   "translategemma-12b https://huggingface.co/anilb/translategemma-gguf/resolve/main/translategemma-12b-it.Q4_K_M.gguf b7aac4b4be7ab0c49b6556c29c4467e74313df7f1e95d9f9676bb2adf0afa528 https://ai.google.dev/gemma/terms"

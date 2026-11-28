@@ -249,12 +249,17 @@ models/
   tc-en-fr.gguf  tc-en-es.gguf  tc-en-it.gguf
   tc-fr-en.gguf  tc-it-en.gguf  es-en.gguf
   tc-itc-itc.gguf                      French, Spanish and Italian among themselves
+  en-de.gguf  de-en.gguf  en-zlw.gguf  tc-zlw-en.gguf
   vits-piper-en_US-amy-medium/         a female and a male Piper voice per language
   vits-piper-en_US-ryan-medium/
   vits-piper-fr_FR-siwis-medium/
   vits-piper-fr_FR-tom-medium/
   vits-piper-es_ES-sharvard-medium/    female speaker of a two-speaker voice
   vits-piper-es_ES-davefx-medium/
+  vits-piper-de_DE-kerstin-low/        lower quality: the only freely licensed female German Piper voice
+  vits-piper-de_DE-thorsten-medium/
+  vits-piper-pl_PL-gosia-medium/
+  vits-piper-pl_PL-darkman-medium/
   vits-piper-it_IT-paola-medium/
   vits-piper-it_IT-riccardo-x_low/     lower quality: the only male Italian Piper voice
 ```
@@ -269,6 +274,12 @@ profile:
 | `light` | whisper `base` | opus | small or older machines; less accurate |
 | `balanced` | whisper `small` | opus | any recent machine; the default |
 | `quality` | whisper `large-v3-turbo` | TranslateGemma 12B | Apple silicon or a GPU |
+
+With opus, German and Polish have a model to and from English only. Between
+either of them and another language other than English, the sentence goes
+through English, two models one after the other: a little slower, and an
+error in the first step carries into the second. TranslateGemma translates
+every pair directly.
 
 `PROFILE=quality` picks one for `make models`, `make run` and `make bench`;
 `AMBIVOX_PROFILE=quality` in `.env` does it for both the models step and the

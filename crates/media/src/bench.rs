@@ -717,10 +717,10 @@ mod tests {
     #[test]
     fn the_simulated_engine_runs_a_set_end_to_end() {
         let engine = Engine::sim();
-        let mut cases = parse_set("en-fr-01 | en | fr | hello world | bonjour monde\nen-fr-02 | en | fr | thanks friend | merci ami\nfr-en-01 | fr | en | bonjour | hello\nfr-de-01 | fr | de | bonjour | hallo\n").unwrap();
+        let mut cases = parse_set("en-fr-01 | en | fr | hello world | bonjour monde\nen-fr-02 | en | fr | thanks friend | merci ami\nfr-en-01 | fr | en | bonjour | hello\nfr-ja-01 | fr | ja | bonjour | konnichiwa\n").unwrap();
         let skipped = warm_up(&engine, &mut cases);
         assert_eq!(skipped.len(), 1);
-        assert!(skipped[0].starts_with("fr-de: "), "{skipped:?}");
+        assert!(skipped[0].starts_with("fr-ja: "), "{skipped:?}");
         assert_eq!(cases.len(), 3);
         let outcomes: Vec<Outcome> = cases.iter().map(|case| measure(&engine, case, None).unwrap()).collect();
         assert!(outcomes.iter().all(|o| o.word_errors.0 == 0 && !o.recorded), "{outcomes:?}");

@@ -4,7 +4,7 @@ use std::path::Path;
 use std::ptr::{self, NonNull};
 
 pub const ASR_SAMPLE_RATE: u32 = 16_000;
-pub const LANGUAGES: [&str; 4] = ["en", "fr", "es", "it"];
+pub const LANGUAGES: [&str; 6] = ["en", "fr", "es", "it", "de", "pl"];
 pub const VOICES: [&str; 2] = ["female", "male"];
 
 mod ffi {
@@ -302,13 +302,13 @@ mod tests {
         let translated = engine.translate_with("hello my friend", "en", "fr", |text| grown.push(text.to_string()));
         assert_eq!(translated.unwrap(), "bonjour my ami");
         assert_eq!(grown, ["bonjour", "bonjour my", "bonjour my ami"]);
-        assert!(matches!(engine.translate_with("hello", "en", "de", |_| {}), Err(Error::Unsupported(_))));
+        assert!(matches!(engine.translate_with("hello", "en", "ja", |_| {}), Err(Error::Unsupported(_))));
     }
 
     #[test]
     fn errors_are_typed() {
         let engine = Engine::sim();
-        assert!(matches!(engine.translate("hello", "en", "de"), Err(Error::Unsupported(m)) if m.contains("de")));
+        assert!(matches!(engine.translate("hello", "en", "ja"), Err(Error::Unsupported(m)) if m.contains("ja")));
         assert!(matches!(engine.translate("a\0b", "en", "fr"), Err(Error::Argument(_))));
         assert!(
             matches!(engine.synthesize_as("hello", "en", "robot"), Err(Error::Unsupported(m)) if m.contains("robot"))

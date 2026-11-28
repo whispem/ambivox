@@ -10,7 +10,7 @@ WebRTC, with live captions on both sides. Speech recognition, translation and
 synthesis all run on your own machine, and a call needs no Internet connection
 at all: a laptop and a Wi-Fi network are enough.
 
-Supported languages: English, French, Spanish and Italian, in every direction.
+Supported languages: English, French, Spanish, Italian, German and Polish, in every direction.
 
 ```
  browser A ──WebRTC──┐                              ┌──WebRTC── browser B

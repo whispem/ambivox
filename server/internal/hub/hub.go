@@ -25,7 +25,7 @@ import (
 	"github.com/whispem/ambivox/server/internal/metrics"
 )
 
-var Languages = []string{"en", "fr", "es", "it"}
+var Languages = []string{"en", "fr", "es", "it", "de", "pl"}
 
 var Voices = []string{"female", "male"}
 

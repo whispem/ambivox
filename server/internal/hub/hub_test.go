@@ -227,7 +227,7 @@ func TestRoomRules(t *testing.T) {
 		{"attic", "es", "female", "two participants"},
 		{"cellar", "en", "female", "room limit"},
 		{"bad room!", "en", "female", "room names"},
-		{"attic", "de", "female", "unsupported language"},
+		{"attic", "ja", "female", "unsupported language"},
 		{"cellar", "en", "robot", "choose a voice"},
 		{"cellar", "en", "", "choose a voice"},
 	}

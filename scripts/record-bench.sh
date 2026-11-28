@@ -3,10 +3,11 @@
 # sentence, named after its id, for `ambivox-media bench --recordings DIR`.
 #
 # usage: scripts/record-bench.sh LANG [DIR] [SET]
-# LANG is the spoken language (en, fr, es or it). DIR defaults to recordings/,
-# SET to bench/sentences.txt. Sentences already recorded are skipped, so the
-# script can be stopped and run again; delete a file to record it again. A
-# sentence that appears in several pairs is recorded once. Needs sox.
+# LANG is the spoken language (en, fr, es, it, de or pl). DIR defaults to
+# recordings/, SET to bench/sentences.txt. Sentences already recorded are
+# skipped, so the script can be stopped and run again; delete a file to record
+# it again. A sentence that appears in several pairs is recorded once. Needs
+# sox.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

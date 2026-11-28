@@ -100,7 +100,7 @@ sentence is already playing.
 
 ```json
 {"type": "joined", "id": "9f2c…", "room": "3f9c…", "lang": "fr", "voice": "female", "name": "Em",
- "connected": true, "sameRoom": false, "headphones": false, "backend": "sussurro", "languages": ["en", "fr", "es", "it"],
+ "connected": true, "sameRoom": false, "headphones": false, "backend": "sussurro", "languages": ["en", "fr", "es", "it", "de", "pl"],
  "peer": {"id": "41aa…", "name": "Bob", "lang": "en"},
  "iceServers": [{"urls": ["stun:stun.example.org:3478"]}]}
 {"type": "answer", "sdp": "…"}

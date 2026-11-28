@@ -42,7 +42,16 @@ constexpr Route kRoutes[] = {
     {"it", "fr", "tc-itc-itc.gguf", "fra"}, {"es", "fr", "tc-itc-itc.gguf", "fra"},
     {"fr", "it", "tc-itc-itc.gguf", "ita"}, {"es", "it", "tc-itc-itc.gguf", "ita"},
     {"fr", "es", "tc-itc-itc.gguf", "spa"}, {"it", "es", "tc-itc-itc.gguf", "spa"},
+    {"en", "de", "en-de.gguf", ""},         {"de", "en", "de-en.gguf", ""},
+    {"en", "pl", "en-zlw.gguf", "pol"},     {"pl", "en", "tc-zlw-en.gguf", ""},
 };
+
+const Route * find_route(const std::string & source, const std::string & target) {
+    for (const Route & r : kRoutes) {
+        if (source == r.source && target == r.target) return &r;
+    }
+    return nullptr;
+}
 
 struct VoiceModel {
     const char * lang;
@@ -60,6 +69,10 @@ constexpr VoiceModel kVoices[] = {
     {"es", "female", "vits-piper-es_ES-sharvard-medium", 1},
     {"it", "female", "vits-piper-it_IT-paola-medium", 0},
     {"it", "male", "vits-piper-it_IT-riccardo-x_low", 0},
+    {"de", "male", "vits-piper-de_DE-thorsten-medium", 0},
+    {"de", "female", "vits-piper-de_DE-kerstin-low", 0},
+    {"pl", "female", "vits-piper-pl_PL-gosia-medium", 0},
+    {"pl", "male", "vits-piper-pl_PL-darkman-medium", 0},
 };
 
 const VoiceModel & voice_model(const std::string & lang, const std::string & kind) {
@@ -194,16 +207,11 @@ public:
                           const std::string & target) override {
         if (source == target || text.empty()) return text;
         if (!llm_model_.empty()) return trim(llm().translate(text, source, target));
-        const Route * route = nullptr;
-        for (const Route & r : kRoutes) {
-            if (source == r.source && target == r.target) route = &r;
-        }
-        if (route == nullptr) throw Unsupported("no translation model for " + source + " -> " + target);
-
-        Translator & translator = this->translator(route->model);
-        const std::string token = route->token[0] != '\0' ? ">>" + std::string(route->token) + "<<" : "";
-        std::lock_guard<std::mutex> lock(translator.mutex);
-        return trim(sussurro_translate(translator.model, translator.tokenizer, text, kMaxNewTokens, kBeamSize, token));
+        if (const Route * route = find_route(source, target)) return translate(text, *route);
+        const Route * into = find_route(source, "en");
+        const Route * out = find_route("en", target);
+        if (into == nullptr || out == nullptr) throw Unsupported("no translation model for " + source + " -> " + target);
+        return translate(translate(text, *into), *out);
     }
 
     Audio synthesize(const std::string & text, const std::string & lang, const std::string & kind) override {
@@ -227,6 +235,13 @@ public:
     }
 
 private:
+    std::string translate(const std::string & text, const Route & route) {
+        Translator & translator = this->translator(route.model);
+        const std::string token = route.token[0] != '\0' ? ">>" + std::string(route.token) + "<<" : "";
+        std::lock_guard<std::mutex> lock(translator.mutex);
+        return trim(sussurro_translate(translator.model, translator.tokenizer, text, kMaxNewTokens, kBeamSize, token));
+    }
+
     LlamaTranslator & llm() {
         std::lock_guard<std::mutex> lock(registry_mutex_);
         if (llm_ == nullptr) {

@@ -20,6 +20,8 @@ constexpr std::pair<const char *, const char *> kNames[] = {
     {"fr", "French"},
     {"es", "Spanish"},
     {"it", "Italian"},
+    {"de", "German"},
+    {"pl", "Polish"},
 };
 
 std::string language_name(const std::string & code) {

@@ -83,7 +83,7 @@ func TestEndpoints(t *testing.T) {
 	if err := json.Unmarshal([]byte(body), &config); err != nil {
 		t.Fatalf("/config: %v in %q", err, body)
 	}
-	if len(config.Languages) != 4 || config.Backend != "fake" || !config.MediaConnected || config.InviteOnly || config.AccessKey {
+	if len(config.Languages) != 6 || config.Backend != "fake" || !config.MediaConnected || config.InviteOnly || config.AccessKey {
 		t.Errorf("/config = %+v", config)
 	}
 	if resp.Header.Get("Cache-Control") != "no-store" {
