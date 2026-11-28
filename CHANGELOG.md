@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0
 
 - Each participant picks the voice of their translation, female or male, when
   joining: `voice` in `join` and `joined`, required. Four new Piper voices
