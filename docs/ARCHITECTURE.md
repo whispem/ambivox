@@ -98,7 +98,9 @@ integer conversions must match bit for bit.
 `engine/` exposes a small C ABI (`engine/include/ambivox/engine.h`): open and
 close an engine, transcribe, translate, synthesize. `ambivox_translate_stream`
 also reports the translation as it grows, so the voice can start before it is
-finished. Two back ends implement them:
+finished. The ABI is versioned (`AMBIVOX_ABI_VERSION`, 1) and grows without
+breaking: new functions, and new fields at the end of `ambivox_config`, whose
+first field is its own size. Two back ends implement them:
 
 - **`sim`** turns text into a sequence of tones and back. Each byte becomes two
   differentially encoded tones out of seventeen, framed with a length and a

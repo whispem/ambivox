@@ -1,4 +1,5 @@
 #include <cmath>
+#include <cstddef>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -93,7 +94,7 @@ void test_modem_rejects_garbage() {
 }
 
 void test_engine_pipeline() {
-    ambivox_config config = {"sim", nullptr, 0};
+    ambivox_config config = {sizeof(ambivox_config), "sim", nullptr, 0};
     ambivox_engine * engine = ambivox_engine_open(&config);
     CHECK(engine != nullptr);
     if (engine == nullptr) return;
@@ -142,7 +143,7 @@ void test_engine_pipeline() {
 }
 
 void test_engine_errors() {
-    ambivox_config config = {"sim", nullptr, 0};
+    ambivox_config config = {sizeof(ambivox_config), "sim", nullptr, 0};
     ambivox_engine * engine = ambivox_engine_open(&config);
     char * out = nullptr;
 
@@ -166,13 +167,36 @@ void test_engine_errors() {
     ambivox_free(out);
     ambivox_engine_close(engine);
 
-    ambivox_config unknown = {"nope", nullptr, 0};
+    ambivox_config unknown = {sizeof(ambivox_config), "nope", nullptr, 0};
     CHECK(ambivox_engine_open(&unknown) == nullptr);
     CHECK(std::strstr(ambivox_last_error(), "nope") != nullptr);
 
     ambivox_engine * fallback = ambivox_engine_open(nullptr);
     CHECK(fallback != nullptr);
     ambivox_engine_close(fallback);
+}
+
+void test_abi_is_frozen() {
+    CHECK(ambivox_abi_version() == AMBIVOX_ABI_VERSION);
+    CHECK(AMBIVOX_ABI_VERSION == 1);
+    CHECK(offsetof(ambivox_config, size) == 0);
+    CHECK(offsetof(ambivox_config, backend) == sizeof(size_t));
+    CHECK(offsetof(ambivox_config, model_dir) == sizeof(size_t) + sizeof(char *));
+    CHECK(offsetof(ambivox_config, threads) == sizeof(size_t) + 2 * sizeof(char *));
+    CHECK(AMBIVOX_OK == 0 && AMBIVOX_ERR_ARGUMENT == 1 && AMBIVOX_ERR_UNSUPPORTED == 2);
+    CHECK(AMBIVOX_ERR_MODEL == 3 && AMBIVOX_ERR_INFERENCE == 4);
+
+    ambivox_config unsized = {0, "sim", nullptr, 0};
+    CHECK(ambivox_engine_open(&unsized) == nullptr);
+    CHECK(std::strstr(ambivox_last_error(), "size") != nullptr);
+
+    struct later_config {
+        ambivox_config known;
+        const char * added;
+    } later = {{sizeof(later_config), "sim", nullptr, 0}, "ignored"};
+    ambivox_engine * engine = ambivox_engine_open(&later.known);
+    CHECK(engine != nullptr);
+    ambivox_engine_close(engine);
 }
 
 }
@@ -186,6 +210,7 @@ int main() {
     test_modem_rejects_garbage();
     test_engine_pipeline();
     test_engine_errors();
+    test_abi_is_frozen();
     if (failures != 0) {
         std::fprintf(stderr, "%d check(s) failed\n", failures);
         return 1;

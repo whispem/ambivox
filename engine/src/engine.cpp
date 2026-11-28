@@ -1,6 +1,7 @@
 #include "ambivox/engine.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdlib>
 #include <cstring>
 #include <exception>
@@ -15,6 +16,8 @@ struct ambivox_engine {
 namespace {
 
 thread_local std::string last_error;
+
+constexpr size_t kFirstConfigSize = offsetof(ambivox_config, translator) + sizeof(const char *);
 
 int fail(int status, const std::string & message) {
     last_error = message;
@@ -49,10 +52,21 @@ char * copy_string(const std::string & s) {
 
 extern "C" {
 
-ambivox_engine * ambivox_engine_open(const ambivox_config * config) {
+int ambivox_abi_version(void) { return AMBIVOX_ABI_VERSION; }
+
+ambivox_engine * ambivox_engine_open(const ambivox_config * given) {
+    ambivox_config config_storage{};
+    const ambivox_config * config = &config_storage;
+    if (given != nullptr) {
+        if (given->size < kFirstConfigSize) {
+            fail(AMBIVOX_ERR_ARGUMENT, "ambivox_config.size must be sizeof(ambivox_config)");
+            return nullptr;
+        }
+        std::memcpy(&config_storage, given, std::min(given->size, sizeof config_storage));
+    }
     ambivox_engine * engine = nullptr;
     const int status = guarded([&] {
-        const std::string backend = config != nullptr && config->backend != nullptr ? config->backend : "sim";
+        const std::string backend = config->backend != nullptr ? config->backend : "sim";
         std::unique_ptr<ambivox::Backend> impl;
         if (backend == "sim") {
             impl = ambivox::make_sim_backend();

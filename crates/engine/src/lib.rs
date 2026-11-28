@@ -6,6 +6,7 @@ use std::ptr::{self, NonNull};
 pub const ASR_SAMPLE_RATE: u32 = 16_000;
 pub const LANGUAGES: [&str; 6] = ["en", "fr", "es", "it", "de", "pl"];
 pub const VOICES: [&str; 2] = ["female", "male"];
+pub const ABI_VERSION: i32 = 1;
 
 mod ffi {
     use super::*;
@@ -17,6 +18,7 @@ mod ffi {
 
     #[repr(C)]
     pub struct Config {
+        pub size: usize,
         pub backend: *const c_char,
         pub model_dir: *const c_char,
         pub threads: c_int,
@@ -25,6 +27,7 @@ mod ffi {
     }
 
     unsafe extern "C" {
+        pub fn ambivox_abi_version() -> c_int;
         pub fn ambivox_engine_open(config: *const Config) -> *mut Engine;
         pub fn ambivox_engine_close(engine: *mut Engine);
         pub fn ambivox_engine_backend(engine: *const Engine) -> *const c_char;
@@ -119,6 +122,11 @@ impl Default for Options<'_> {
 
 impl Engine {
     pub fn open(backend: &str, options: &Options) -> Result<Self> {
+        // SAFETY: takes no arguments and only returns a constant.
+        let abi = unsafe { ffi::ambivox_abi_version() };
+        if abi != ABI_VERSION {
+            return Err(Error::Model(format!("the engine library speaks ABI {abi}, not {ABI_VERSION}")));
+        }
         let backend = cstring(backend)?;
         let model_dir = match options.model_dir {
             Some(path) => Some(cstring(&path.to_string_lossy())?),
@@ -127,6 +135,7 @@ impl Engine {
         let asr_model = options.asr_model.map(cstring).transpose()?;
         let translator = options.translator.map(cstring).transpose()?;
         let config = ffi::Config {
+            size: std::mem::size_of::<ffi::Config>(),
             backend: backend.as_ptr(),
             model_dir: model_dir.as_ref().map_or(ptr::null(), |d| d.as_ptr()),
             threads: options.threads.min(c_int::MAX as usize) as c_int,
@@ -303,6 +312,13 @@ mod tests {
         assert_eq!(translated.unwrap(), "bonjour my ami");
         assert_eq!(grown, ["bonjour", "bonjour my", "bonjour my ami"]);
         assert!(matches!(engine.translate_with("hello", "en", "ja", |_| {}), Err(Error::Unsupported(_))));
+    }
+
+    #[test]
+    fn the_bindings_match_the_library_abi() {
+        // SAFETY: takes no arguments and only returns a constant.
+        assert_eq!(unsafe { ffi::ambivox_abi_version() }, ABI_VERSION);
+        assert_eq!(ABI_VERSION, 1);
     }
 
     #[test]

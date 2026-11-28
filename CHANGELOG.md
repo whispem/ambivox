@@ -11,6 +11,11 @@
   engine's settings that way.
 - `--backend` defaults to `sussurro` when `ambivox-media` is built with it,
   `sim` otherwise.
+- The C ABI can grow without breaking: `ambivox_config` starts with `size`,
+  which callers set to `sizeof(ambivox_config)`, and later fields are read
+  only when that size covers them. `AMBIVOX_ABI_VERSION` and
+  `ambivox_abi_version()` name the ABI, which changes only when it breaks; it
+  is 1.
 
 ## 0.9.0
 

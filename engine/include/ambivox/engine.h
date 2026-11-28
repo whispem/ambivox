@@ -15,6 +15,10 @@ extern "C" {
 
 #define AMBIVOX_ASR_SAMPLE_RATE 16000
 
+/* Changes only when the ABI breaks. New functions and new fields at the end of
+   ambivox_config keep it. */
+#define AMBIVOX_ABI_VERSION 1
+
 enum ambivox_status {
     AMBIVOX_OK = 0,
     AMBIVOX_ERR_ARGUMENT = 1,
@@ -26,6 +30,9 @@ enum ambivox_status {
 typedef struct ambivox_engine ambivox_engine;
 
 typedef struct ambivox_config {
+    /* sizeof(ambivox_config) as the caller compiled it; the library reads only
+       the fields it covers and gives the others their default. */
+    size_t size;
     const char * backend;
     const char * model_dir;
     int threads;
@@ -36,6 +43,10 @@ typedef struct ambivox_config {
     const char * translator;
 } ambivox_config;
 
+/* The AMBIVOX_ABI_VERSION the library was built with. */
+AMBIVOX_API int ambivox_abi_version(void);
+
+/* config may be NULL for the sim backend with every default. */
 AMBIVOX_API ambivox_engine * ambivox_engine_open(const ambivox_config * config);
 AMBIVOX_API void ambivox_engine_close(ambivox_engine * engine);
 AMBIVOX_API const char * ambivox_engine_backend(const ambivox_engine * engine);
