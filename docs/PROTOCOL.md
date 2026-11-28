@@ -82,7 +82,7 @@ same origin as the page unless the server was started with `-allow-origin`.
 ```
 
 `join` must be the first message and arrive within ten seconds. Room names are
-1–64 characters from `A-Z a-z 0-9 _ -`. `lang` is one of `en`, `fr`, `es`, `it`.
+1–64 characters from `A-Z a-z 0-9 _ -`. `lang` is one of `en`, `fr`, `es`, `it`, `de`, `pl`.
 `voice` is `female` or `male`: the voice that speaks this participant's words
 in the other language.
 `token` is the invitation for that room; it is ignored when the server runs
