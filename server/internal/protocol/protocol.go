@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	Version   = 3
+	Version   = 4
 	MaxFrame  = 64 * 1024
 	header    = 5
 	openEarly = 1
@@ -59,6 +59,7 @@ type Frame struct {
 	Source    string
 	Target    string
 	Early     bool
+	Voice     string
 	Text      string
 	Packet    []byte
 }
@@ -78,7 +79,7 @@ func (f Frame) Append(dst []byte) ([]byte, error) {
 		dst = binary.BigEndian.AppendUint16(dst, f.Version)
 		dst = append(dst, f.Text...)
 	case TypeOpen:
-		if len(f.Source) > 255 || len(f.Target) > 255 {
+		if len(f.Source) > 255 || len(f.Target) > 255 || len(f.Voice) > 255 {
 			return nil, ErrTooLarge
 		}
 		dst = append(dst, byte(len(f.Source)))
@@ -89,7 +90,8 @@ func (f Frame) Append(dst []byte) ([]byte, error) {
 		if f.Early {
 			flags |= openEarly
 		}
-		dst = append(dst, flags)
+		dst = append(dst, flags, byte(len(f.Voice)))
+		dst = append(dst, f.Voice...)
 	case TypeAudio:
 		dst = binary.BigEndian.AppendUint16(dst, f.Sequence)
 		dst = append(dst, f.Packet...)
@@ -144,10 +146,16 @@ func Decode(body []byte) (Frame, error) {
 		if f.Target, rest, err = shortString(rest); err != nil {
 			return Frame{}, err
 		}
-		if len(rest) != 1 || rest[0]&^openEarly != 0 {
+		if len(rest) < 1 || rest[0]&^openEarly != 0 {
 			return Frame{}, ErrMalformed
 		}
 		f.Early = rest[0]&openEarly != 0
+		if f.Voice, rest, err = shortString(rest[1:]); err != nil {
+			return Frame{}, err
+		}
+		if len(rest) != 0 {
+			return Frame{}, ErrMalformed
+		}
 	case TypeAudio:
 		if len(payload) < 2 {
 			return Frame{}, ErrMalformed

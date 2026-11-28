@@ -96,7 +96,7 @@ try {
     return page;
   };
 
-  const alice = await open(`${ORIGIN}/?lang=en&name=Alice&raw=1`, 'Alice');
+  const alice = await open(`${ORIGIN}/?lang=en&voice=female&name=Alice&raw=1`, 'Alice');
   await alice.waitForSelector('#key', { visible: true });
   await alice.type('#key', 'wrong');
   await alice.click('#go');
@@ -110,14 +110,14 @@ try {
 
   if (!link.startsWith(`${ORIGIN}/#room=`)) throw new Error(`the invitation should travel in the URL fragment: ${link}`);
 
-  const forged = await open(`${link.replace(/t=[^.]+/, 't=zz')}&lang=es&name=Eve&auto=1&raw=1`, 'Eve');
+  const forged = await open(`${link.replace(/t=[^.]+/, 't=zz')}&lang=es&voice=female&name=Eve&auto=1&raw=1`, 'Eve');
   await forged.waitForFunction(() => document.getElementById('error').textContent.includes('invitation'), {
     timeout: TIMEOUT_MS,
     polling: 200,
   });
   await forged.close();
 
-  const bob = await open(`${link}&lang=fr&name=Bob&auto=1&raw=1`, 'Bob');
+  const bob = await open(`${link}&lang=fr&voice=male&name=Bob&auto=1&raw=1`, 'Bob');
 
   const captionFrom = (page, who, said) =>
     page

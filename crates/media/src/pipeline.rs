@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 use ambivox_dsp::resample::resample;
 use ambivox_dsp::{Resampler, Segmenter, SegmenterConfig};
-use ambivox_engine::{ASR_SAMPLE_RATE, Engine, LANGUAGES};
+use ambivox_engine::{ASR_SAMPLE_RATE, Engine, LANGUAGES, VOICES};
 
 use crate::codec::{Decoder, Encoder, FRAME_MS, FRAME_SAMPLES, SAMPLE_RATE};
 use crate::protocol::{CaptionKind, Frame};
@@ -97,6 +97,7 @@ impl Stats {
 #[derive(Debug)]
 pub enum OpenError {
     UnsupportedLanguage(String),
+    UnsupportedVoice(String),
     Codec(String),
 }
 
@@ -104,6 +105,7 @@ impl fmt::Display for OpenError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             OpenError::UnsupportedLanguage(lang) => write!(f, "unsupported language: {lang}"),
+            OpenError::UnsupportedVoice(voice) => write!(f, "unsupported voice: {voice}"),
             OpenError::Codec(message) => write!(f, "{message}"),
         }
     }
@@ -206,6 +208,7 @@ struct Shared {
     id: u32,
     source: String,
     target: String,
+    voice: String,
     sink: Sink,
     jobs: Mutex<VecDeque<Job>>,
     scheduled: AtomicBool,
@@ -273,12 +276,16 @@ impl Pipeline {
         source: &str,
         target: &str,
         early: bool,
+        voice: &str,
         sink: Sink,
     ) -> Result<Stream, OpenError> {
         for lang in [source, target] {
             if !LANGUAGES.contains(&lang) {
                 return Err(OpenError::UnsupportedLanguage(lang.to_string()));
             }
+        }
+        if !voice.is_empty() && !VOICES.contains(&voice) {
+            return Err(OpenError::UnsupportedVoice(voice.to_string()));
         }
         let decoder = Decoder::new().map_err(|e| OpenError::Codec(e.to_string()))?;
         let encoder = Encoder::new(self.config.bitrate).map_err(|e| OpenError::Codec(e.to_string()))?;
@@ -287,6 +294,7 @@ impl Pipeline {
             id,
             source: source.to_string(),
             target: target.to_string(),
+            voice: voice.to_string(),
             sink,
             jobs: Mutex::new(VecDeque::new()),
             scheduled: AtomicBool::new(false),
@@ -576,7 +584,7 @@ impl Pipeline {
     }
 
     fn say(&self, shared: &Shared, text: &str, gap_ms: usize) -> Result<(), ambivox_engine::Error> {
-        let audio = self.engine.synthesize(text, &shared.target)?;
+        let audio = self.engine.synthesize_as(text, &shared.target, &shared.voice)?;
         let mut speech = resample(&audio.samples, audio.sample_rate, SAMPLE_RATE);
         speech.resize(speech.len() + SAMPLE_RATE as usize * gap_ms / 1000, 0.0);
         self.enqueue(shared, &speech);
@@ -745,7 +753,7 @@ mod tests {
         let engine = Engine::sim();
         let pipeline = pipeline(false);
         let (sink, frames) = mpsc::sync_channel(4096);
-        let stream = pipeline.open(1, "en", "fr", false, sink).unwrap();
+        let stream = pipeline.open(1, "en", "fr", false, "", sink).unwrap();
         for (i, packet) in spoken(&engine, "hello world", "en").into_iter().enumerate() {
             assert!(stream.push(i as u16, packet));
             if i % 64 == 63 {
@@ -787,7 +795,7 @@ mod tests {
         let engine = Engine::sim();
         let pipeline = pipeline(false);
         let (sink, frames) = mpsc::sync_channel(4096);
-        let stream = pipeline.open(9, "en", "it", false, sink).unwrap();
+        let stream = pipeline.open(9, "en", "it", false, "", sink).unwrap();
         play(&stream, spoken(&engine, "thanks my friend and the sea", "en"), true);
         stream.close();
 
@@ -826,7 +834,7 @@ mod tests {
         let config = Config { realtime: false, partial_interval_ms: 0, ..Config::default() };
         let pipeline = Pipeline::new(Arc::new(Engine::sim()), config);
         let (sink, frames) = mpsc::sync_channel(4096);
-        let stream = pipeline.open(10, "en", "fr", false, sink).unwrap();
+        let stream = pipeline.open(10, "en", "fr", false, "", sink).unwrap();
         play(&stream, spoken(&engine, "thanks my friend and the sea", "en"), true);
         stream.close();
 
@@ -841,7 +849,7 @@ mod tests {
         let engine = Engine::sim();
         let pipeline = pipeline(false);
         let (sink, frames) = mpsc::sync_channel(8192);
-        let stream = pipeline.open(2, "it", "es", false, sink).unwrap();
+        let stream = pipeline.open(2, "it", "es", false, "", sink).unwrap();
 
         let phrases = ["ciao amico", "grazie", "acqua e casa", "notte"];
         let mut sequence = 0u16;
@@ -872,7 +880,7 @@ mod tests {
         let engine = Engine::sim();
         let pipeline = pipeline(false);
         let (sink, frames) = mpsc::sync_channel(4096);
-        let stream = pipeline.open(3, "en", "fr", false, sink).unwrap();
+        let stream = pipeline.open(3, "en", "fr", false, "", sink).unwrap();
 
         let packets = spoken(&engine, "hello friend", "en");
         let silent_prefix = 10;
@@ -898,7 +906,7 @@ mod tests {
         let engine = Engine::sim();
         let pipeline = pipeline(false);
         let (sink, frames) = mpsc::sync_channel(4096);
-        let stream = pipeline.open(11, "en", "fr", true, sink).unwrap();
+        let stream = pipeline.open(11, "en", "fr", true, "", sink).unwrap();
         let sentence = "hello world, and friend, water and house, night and sea and voice";
         let talker = {
             let packets = spoken(&engine, sentence, "en");
@@ -935,7 +943,7 @@ mod tests {
         let engine = Engine::sim();
         let pipeline = pipeline(false);
         let (sink, frames) = mpsc::sync_channel(4096);
-        let stream = pipeline.open(12, "en", "fr", false, sink).unwrap();
+        let stream = pipeline.open(12, "en", "fr", false, "", sink).unwrap();
         let sentence = "thanks my friend, hello and water. the sea and house";
         play(&stream, spoken(&engine, sentence, "en"), false);
         stream.close();
@@ -983,7 +991,7 @@ mod tests {
         let engine = Engine::sim();
         let pipeline = pipeline(false);
         let (sink, frames) = mpsc::sync_channel(4096);
-        let stream = pipeline.open(8, "en", "fr", false, sink).unwrap();
+        let stream = pipeline.open(8, "en", "fr", false, "", sink).unwrap();
 
         let packets = spoken(&engine, "hello world", "en");
         let middle = packets.len() / 2 - 10;
@@ -1004,7 +1012,7 @@ mod tests {
         let engine = Engine::sim();
         let pipeline = pipeline(false);
         let (sink, frames) = mpsc::sync_channel(4096);
-        let stream = pipeline.open(4, "en", "it", false, sink).unwrap();
+        let stream = pipeline.open(4, "en", "it", false, "", sink).unwrap();
 
         let mut sequence = 0u16;
         for _ in 0..5 {
@@ -1021,13 +1029,17 @@ mod tests {
     }
 
     #[test]
-    fn unsupported_languages_are_refused() {
+    fn unsupported_languages_and_voices_are_refused() {
         let pipeline = pipeline(false);
         let (sink, _frames) = mpsc::sync_channel(16);
         assert!(
-            matches!(pipeline.open(5, "en", "de", false, sink), Err(OpenError::UnsupportedLanguage(l)) if l == "de")
+            matches!(pipeline.open(5, "en", "de", false, "", sink.clone()), Err(OpenError::UnsupportedLanguage(l)) if l == "de")
+        );
+        assert!(
+            matches!(pipeline.open(6, "en", "fr", false, "robot", sink.clone()), Err(OpenError::UnsupportedVoice(v)) if v == "robot")
         );
         assert_eq!(pipeline.stats().streams.load(Ordering::Relaxed), 0);
+        assert!(pipeline.open(7, "en", "fr", false, "male", sink).is_ok());
     }
 
     #[test]
@@ -1035,7 +1047,7 @@ mod tests {
         let engine = Engine::sim();
         let pipeline = pipeline(true);
         let (sink, frames) = mpsc::sync_channel(4096);
-        let stream = pipeline.open(6, "en", "fr", false, sink).unwrap();
+        let stream = pipeline.open(6, "en", "fr", false, "", sink).unwrap();
         for (i, packet) in spoken(&engine, "yes", "en").into_iter().enumerate() {
             stream.push(i as u16, packet);
         }
@@ -1068,7 +1080,7 @@ mod tests {
         let engine = Engine::sim();
         let pipeline = pipeline(true);
         let (sink, frames) = mpsc::sync_channel(4096);
-        let stream = pipeline.open(7, "en", "fr", false, sink).unwrap();
+        let stream = pipeline.open(7, "en", "fr", false, "", sink).unwrap();
         for (i, packet) in spoken(&engine, "hello world and friend", "en").into_iter().enumerate() {
             stream.push(i as u16, packet);
         }

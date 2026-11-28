@@ -5,6 +5,7 @@ use std::ptr::{self, NonNull};
 
 pub const ASR_SAMPLE_RATE: u32 = 16_000;
 pub const LANGUAGES: [&str; 4] = ["en", "fr", "es", "it"];
+pub const VOICES: [&str; 2] = ["female", "male"];
 
 mod ffi {
     use super::*;
@@ -54,6 +55,7 @@ mod ffi {
             engine: *mut Engine,
             text: *const c_char,
             lang: *const c_char,
+            voice: *const c_char,
             pcm: *mut *mut f32,
             n: *mut usize,
             sample_rate: *mut c_int,
@@ -204,13 +206,25 @@ impl Engine {
     }
 
     pub fn synthesize(&self, text: &str, lang: &str) -> Result<Audio> {
-        let (text, lang) = (cstring(text)?, cstring(lang)?);
+        self.synthesize_as(text, lang, "")
+    }
+
+    pub fn synthesize_as(&self, text: &str, lang: &str, voice: &str) -> Result<Audio> {
+        let (text, lang, voice) = (cstring(text)?, cstring(lang)?, cstring(voice)?);
         let mut pcm = ptr::null_mut();
         let mut n = 0usize;
         let mut sample_rate: c_int = 0;
         // SAFETY: the out-pointers are valid; on success `pcm` holds `n` floats owned by the engine.
         let status = unsafe {
-            ffi::ambivox_synthesize(self.raw.as_ptr(), text.as_ptr(), lang.as_ptr(), &mut pcm, &mut n, &mut sample_rate)
+            ffi::ambivox_synthesize(
+                self.raw.as_ptr(),
+                text.as_ptr(),
+                lang.as_ptr(),
+                voice.as_ptr(),
+                &mut pcm,
+                &mut n,
+                &mut sample_rate,
+            )
         };
         check(status)?;
         // SAFETY: see above; the buffer is released right after being copied.
@@ -296,6 +310,10 @@ mod tests {
         let engine = Engine::sim();
         assert!(matches!(engine.translate("hello", "en", "de"), Err(Error::Unsupported(m)) if m.contains("de")));
         assert!(matches!(engine.translate("a\0b", "en", "fr"), Err(Error::Argument(_))));
+        assert!(
+            matches!(engine.synthesize_as("hello", "en", "robot"), Err(Error::Unsupported(m)) if m.contains("robot"))
+        );
+        assert!(engine.synthesize_as("hello", "en", "male").is_ok());
         assert!(matches!(Engine::open("nope", &Options::default()), Err(Error::Unsupported(_))));
     }
 

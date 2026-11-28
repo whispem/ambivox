@@ -67,7 +67,7 @@ func TestInvitationsOverOneUDPPort(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		_ = client.Send(testclient.Event{"type": "join", "room": grant.Room, "lang": "en", "token": token})
+		_ = client.Send(testclient.Event{"type": "join", "room": grant.Room, "lang": "en", "voice": "female", "token": token})
 		if event := f.wait(client, "error"); !strings.Contains(event.String("message"), "invitation") {
 			t.Errorf("token %q: %v", token, event)
 		}
@@ -80,7 +80,7 @@ func TestInvitationsOverOneUDPPort(t *testing.T) {
 	}
 
 	join := func(name string) *testclient.Client {
-		client, _, err := testclient.JoinWith(f.ctx, f.url, testclient.Event{"room": grant.Room, "lang": "it", "name": name, "token": grant.Token})
+		client, _, err := testclient.JoinWith(f.ctx, f.url, testclient.Event{"room": grant.Room, "lang": "it", "voice": "male", "name": name, "token": grant.Token})
 		if err != nil {
 			t.Fatal(err)
 		}

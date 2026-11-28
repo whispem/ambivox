@@ -24,6 +24,10 @@ struct ModelError : std::runtime_error {
 
 using TextFn = std::function<void(const std::string &)>;
 
+inline void check_voice(const std::string & voice) {
+    if (!voice.empty() && voice != "female" && voice != "male") throw Unsupported("unknown voice: " + voice);
+}
+
 class Backend {
 public:
     virtual ~Backend() = default;
@@ -35,7 +39,7 @@ public:
                                          const std::string & target, const TextFn &) {
         return translate(text, source, target);
     }
-    virtual Audio synthesize(const std::string & text, const std::string & lang) = 0;
+    virtual Audio synthesize(const std::string & text, const std::string & lang, const std::string & voice) = 0;
 };
 
 std::unique_ptr<Backend> make_sim_backend();

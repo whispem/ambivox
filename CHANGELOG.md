@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Each participant picks the voice of their translation, female or male, when
+  joining: `voice` in `join` and `joined`, required. Four new Piper voices
+  (amy, siwis, sharvard, riccardo) give every language both; run the models
+  step again (`make models` or `docker compose run --rm models`) to fetch them.
+  The engine protocol moves to version 4, with the voice at the end of OPEN,
+  and `ambivox_synthesize` takes the voice after the language.
+  `ambivox-media synth --voice` speaks with either.
+
 ## 0.8.0
 
 - Model profiles pick every model in one setting: `light` (whisper base,

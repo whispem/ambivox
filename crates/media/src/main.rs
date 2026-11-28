@@ -20,7 +20,7 @@ USAGE:
     ambivox-media serve  [--socket PATH] [--backend sim|sussurro] [--models DIR] [--profile NAME]
                          [--whisper NAME] [--translator NAME] [--workers N] [--threads N]
                          [--bitrate BPS] [--partials-ms MS] [--early-words N]
-    ambivox-media synth  --text TEXT --lang LANG (--out FILE | --wav FILE)
+    ambivox-media synth  --text TEXT --lang LANG (--out FILE | --wav FILE) [--voice female|male]
                          [--backend ...] [--models DIR]
     ambivox-media listen --lang LANG (--in FILE | --wav FILE)
                          [--backend ...] [--models DIR] [--profile NAME] [--whisper NAME]
@@ -153,7 +153,7 @@ fn serve(args: &Args) -> Result<(), Failure> {
 
 fn synth(args: &Args) -> Result<(), Failure> {
     let engine = args.engine()?;
-    let audio = engine.synthesize(args.require("text")?, args.require("lang")?)?;
+    let audio = engine.synthesize_as(args.require("text")?, args.require("lang")?, args.get("voice").unwrap_or(""))?;
     let mut pcm = vec![0.0; SAMPLE_RATE as usize / 2];
     pcm.extend(resample(&audio.samples, audio.sample_rate, SAMPLE_RATE));
     pcm.resize(pcm.len() + SAMPLE_RATE as usize, 0.0);

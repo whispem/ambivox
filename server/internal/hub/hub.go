@@ -27,6 +27,8 @@ import (
 
 var Languages = []string{"en", "fr", "es", "it"}
 
+var Voices = []string{"female", "male"}
+
 const (
 	roomCapacity = 2
 	maxNameRunes = 40
@@ -40,6 +42,7 @@ var (
 	ErrTooManyRooms = errors.New("the server has reached its room limit")
 	ErrBadRoom      = errors.New("room names use 1-64 letters, digits, '-' or '_'")
 	ErrBadLanguage  = errors.New("unsupported language")
+	ErrBadVoice     = errors.New("choose a voice: female or male")
 	ErrShuttingDown = errors.New("the server is shutting down")
 
 	roomPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
@@ -233,7 +236,7 @@ func (h *Hub) iceServers() []webrtc.ICEServer {
 	return []webrtc.ICEServer{{URLs: h.cfg.ICEServers}}
 }
 
-func (h *Hub) join(roomID, lang, name, token string) (*Peer, error) {
+func (h *Hub) join(roomID, lang, voice, name, token string) (*Peer, error) {
 	if !roomPattern.MatchString(roomID) {
 		return nil, ErrBadRoom
 	}
@@ -244,6 +247,9 @@ func (h *Hub) join(roomID, lang, name, token string) (*Peer, error) {
 	}
 	if !slices.Contains(Languages, lang) {
 		return nil, fmt.Errorf("%w: %q", ErrBadLanguage, lang)
+	}
+	if !slices.Contains(Voices, voice) {
+		return nil, ErrBadVoice
 	}
 
 	h.mu.Lock()
@@ -265,12 +271,13 @@ func (h *Hub) join(roomID, lang, name, token string) (*Peer, error) {
 		return nil, ErrRoomFull
 	}
 	peer := &Peer{
-		ID:   newID(),
-		Name: cleanName(name),
-		Lang: lang,
-		room: room,
-		hub:  h,
-		send: make(chan []byte, sendQueue),
+		ID:    newID(),
+		Name:  cleanName(name),
+		Lang:  lang,
+		Voice: voice,
+		room:  room,
+		hub:   h,
+		send:  make(chan []byte, sendQueue),
 	}
 	var other *Peer
 	if len(room.peers) == 1 {
@@ -286,6 +293,7 @@ func (h *Hub) join(roomID, lang, name, token string) (*Peer, error) {
 		ID:         peer.ID,
 		Room:       roomID,
 		Lang:       peer.Lang,
+		Voice:      peer.Voice,
 		Name:       peer.Name,
 		Connected:  &connected,
 		SameRoom:   &sameRoom,
@@ -410,7 +418,7 @@ func (r *Room) rewire() {
 			continue
 		}
 		b := &bridge{room: r, from: p, to: other}
-		stream, err := r.hub.cfg.Link.Open(p.Lang, other.Lang, r.headphones, b)
+		stream, err := r.hub.cfg.Link.Open(p.Lang, other.Lang, p.Voice, r.headphones, b)
 		if err != nil {
 			r.hub.log.Warn("cannot open translation stream", "room", r.id, "peer", p.ID, "error", err)
 			continue

@@ -204,7 +204,7 @@ func (h *harness) room() grant {
 func (h *harness) join(g grant, lang, name string) *testclient.Client {
 	h.t.Helper()
 	url := "ws" + strings.TrimPrefix(h.server.URL, "http") + "/ws"
-	client, _, err := testclient.JoinWith(h.ctx, url, testclient.Event{"room": g.Room, "token": g.Token, "lang": lang, "name": name})
+	client, _, err := testclient.JoinWith(h.ctx, url, testclient.Event{"room": g.Room, "token": g.Token, "lang": lang, "voice": "female", "name": name})
 	if err != nil {
 		h.t.Fatal(err)
 	}

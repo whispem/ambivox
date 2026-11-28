@@ -54,8 +54,9 @@ AMBIVOX_API int ambivox_translate_stream(ambivox_engine * engine, const char * t
                                          const char * target, ambivox_text_fn on_text, void * user,
                                          char ** out);
 
+/* voice: "female", "male", or NULL or "" for the language's default voice. */
 AMBIVOX_API int ambivox_synthesize(ambivox_engine * engine, const char * text, const char * lang,
-                       float ** pcm, size_t * n, int * sample_rate);
+                       const char * voice, float ** pcm, size_t * n, int * sample_rate);
 
 AMBIVOX_API void ambivox_free(void * p);
 

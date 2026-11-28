@@ -44,12 +44,31 @@ constexpr Route kRoutes[] = {
     {"fr", "es", "tc-itc-itc.gguf", "spa"}, {"it", "es", "tc-itc-itc.gguf", "spa"},
 };
 
-constexpr std::pair<const char *, const char *> kVoices[] = {
-    {"en", "vits-piper-en_US-ryan-medium"},
-    {"fr", "vits-piper-fr_FR-tom-medium"},
-    {"es", "vits-piper-es_ES-davefx-medium"},
-    {"it", "vits-piper-it_IT-paola-medium"},
+struct VoiceModel {
+    const char * lang;
+    const char * kind;
+    const char * folder;
+    int speaker;
 };
+
+constexpr VoiceModel kVoices[] = {
+    {"en", "male", "vits-piper-en_US-ryan-medium", 0},
+    {"en", "female", "vits-piper-en_US-amy-medium", 0},
+    {"fr", "male", "vits-piper-fr_FR-tom-medium", 0},
+    {"fr", "female", "vits-piper-fr_FR-siwis-medium", 0},
+    {"es", "male", "vits-piper-es_ES-davefx-medium", 0},
+    {"es", "female", "vits-piper-es_ES-sharvard-medium", 1},
+    {"it", "female", "vits-piper-it_IT-paola-medium", 0},
+    {"it", "male", "vits-piper-it_IT-riccardo-x_low", 0},
+};
+
+const VoiceModel & voice_model(const std::string & lang, const std::string & kind) {
+    check_voice(kind);
+    for (const VoiceModel & v : kVoices) {
+        if (lang == v.lang && (kind.empty() || kind == v.kind)) return v;
+    }
+    throw Unsupported("no voice for language: " + lang);
+}
 
 struct Translator {
     sussurro_model model;
@@ -187,12 +206,13 @@ public:
         return trim(sussurro_translate(translator.model, translator.tokenizer, text, kMaxNewTokens, kBeamSize, token));
     }
 
-    Audio synthesize(const std::string & text, const std::string & lang) override {
-        Voice & voice = this->voice(lang);
+    Audio synthesize(const std::string & text, const std::string & lang, const std::string & kind) override {
+        const VoiceModel & model = voice_model(lang, kind);
+        Voice & voice = this->voice(model.folder);
         SherpaOnnxGenerationConfig config;
         std::memset(&config, 0, sizeof(config));
         config.speed = 1.0f;
-        config.sid = 0;
+        config.sid = model.speaker;
         config.silence_scale = 0.2f;
 
         std::lock_guard<std::mutex> lock(voice.mutex);
@@ -231,16 +251,10 @@ private:
         return *translators_.emplace(file, std::move(loaded)).first->second;
     }
 
-    Voice & voice(const std::string & lang) {
+    Voice & voice(const std::string & folder) {
         std::lock_guard<std::mutex> lock(registry_mutex_);
-        auto it = voices_.find(lang);
+        auto it = voices_.find(folder);
         if (it != voices_.end()) return *it->second;
-
-        const char * folder = nullptr;
-        for (const auto & [code, name] : kVoices) {
-            if (lang == code) folder = name;
-        }
-        if (folder == nullptr) throw Unsupported("no voice for language: " + lang);
 
         const fs::path voice_dir = dir_ / folder;
         const std::string model = find_onnx(voice_dir);
@@ -264,7 +278,7 @@ private:
         auto loaded = std::make_unique<Voice>();
         loaded->tts = SherpaOnnxCreateOfflineTts(&config);
         if (loaded->tts == nullptr) throw ModelError("cannot load voice: " + model);
-        return *voices_.emplace(lang, std::move(loaded)).first->second;
+        return *voices_.emplace(folder, std::move(loaded)).first->second;
     }
 
     fs::path dir_;

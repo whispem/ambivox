@@ -76,8 +76,9 @@ public:
         return out;
     }
 
-    Audio synthesize(const std::string & text, const std::string & lang) override {
+    Audio synthesize(const std::string & text, const std::string & lang, const std::string & voice) override {
         language_index(lang);
+        check_voice(voice);
         return {modem::encode(text, kSynthesisRate), kSynthesisRate};
     }
 };

@@ -166,7 +166,7 @@ function hangUp() {
   setState('idle');
 }
 
-async function join({ room, token }, lang, name) {
+async function join({ room, token }, lang, voice, name) {
   showError('');
   state.leaving = false;
   setState('connecting');
@@ -189,7 +189,7 @@ async function join({ room, token }, lang, name) {
   const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
   const ws = new WebSocket(`${scheme}://${location.host}/ws`);
   state.ws = ws;
-  ws.addEventListener('open', () => send({ type: 'join', room, lang, name, token }));
+  ws.addEventListener('open', () => send({ type: 'join', room, lang, voice, name, token }));
   ws.addEventListener('message', (event) => {
     handle(JSON.parse(event.data)).catch((error) => showError(error.message));
   });
@@ -205,10 +205,14 @@ $('join').addEventListener('submit', async (event) => {
   event.preventDefault();
   showError('');
   const lang = $('lang').value;
+  const voice = $('voice').value;
   const name = $('name').value.trim();
+  try {
+    localStorage.setItem('ambivox.voice', voice);
+  } catch {}
   if (invitation) {
     state.invite = null;
-    await join(invitation, lang, name);
+    await join(invitation, lang, voice, name);
     return;
   }
   try {
@@ -217,7 +221,7 @@ $('join').addEventListener('submit', async (event) => {
     showError(error.message);
     return;
   }
-  await join(state.invite, lang, name);
+  await join(state.invite, lang, voice, name);
 });
 
 $('copy').addEventListener('click', async () => {
@@ -265,7 +269,11 @@ $('mute').addEventListener('click', () => {
   $('mute').textContent = muted ? 'Unmute' : 'Mute';
 });
 
-for (const field of ['name', 'lang']) {
+try {
+  const voice = localStorage.getItem('ambivox.voice');
+  if (voice) $('voice').value = voice;
+} catch {}
+for (const field of ['name', 'lang', 'voice']) {
   if (params.has(field)) $(field).value = params.get(field);
 }
 if (invitation) {

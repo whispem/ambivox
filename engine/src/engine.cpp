@@ -109,8 +109,8 @@ int ambivox_translate_stream(ambivox_engine * engine, const char * text, const c
     });
 }
 
-int ambivox_synthesize(ambivox_engine * engine, const char * text, const char * lang, float ** pcm, size_t * n,
-                       int * sample_rate) {
+int ambivox_synthesize(ambivox_engine * engine, const char * text, const char * lang, const char * voice,
+                       float ** pcm, size_t * n, int * sample_rate) {
     if (engine == nullptr || text == nullptr || lang == nullptr || pcm == nullptr || n == nullptr ||
         sample_rate == nullptr) {
         return fail(AMBIVOX_ERR_ARGUMENT, "invalid argument");
@@ -119,7 +119,7 @@ int ambivox_synthesize(ambivox_engine * engine, const char * text, const char * 
     *n = 0;
     *sample_rate = 0;
     return guarded([&] {
-        const ambivox::Audio audio = engine->backend->synthesize(text, lang);
+        const ambivox::Audio audio = engine->backend->synthesize(text, lang, voice != nullptr ? voice : "");
         float * samples = (float *) std::malloc(std::max<size_t>(audio.samples.size(), 1) * sizeof(float));
         if (samples == nullptr) throw std::bad_alloc();
         std::memcpy(samples, audio.samples.data(), audio.samples.size() * sizeof(float));

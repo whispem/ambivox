@@ -164,6 +164,8 @@ compose.yaml       The media engine and the server for Docker, plus the model se
   hardware. If you both wear headphones, press **Headphones**: the voice then
   starts at the first comma or after a few words, while the sentence goes on.
   Translating a sentence in pieces can read less naturally than in one go.
+- Each participant picks the voice that speaks their words in the other
+  language, female or male, when joining.
 - When both participants pick the same language the audio is relayed untouched.
 - While your translation is playing to the other person, your microphone is
   silenced, so two devices in the same room cannot feed each other's voice

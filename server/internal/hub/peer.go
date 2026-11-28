@@ -38,6 +38,7 @@ type message struct {
 	ID         string     `json:"id,omitempty"`
 	Room       string     `json:"room,omitempty"`
 	Lang       string     `json:"lang,omitempty"`
+	Voice      string     `json:"voice,omitempty"`
 	Name       string     `json:"name,omitempty"`
 	Token      string     `json:"token,omitempty"`
 	SameRoom   *bool      `json:"sameRoom,omitempty"`
@@ -61,9 +62,10 @@ type iceEntry struct {
 }
 
 type Peer struct {
-	ID   string
-	Name string
-	Lang string
+	ID    string
+	Name  string
+	Lang  string
+	Voice string
 
 	room *Room
 	hub  *Hub

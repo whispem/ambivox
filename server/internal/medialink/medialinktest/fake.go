@@ -24,6 +24,7 @@ type Engine struct {
 	conns    map[net.Conn]struct{}
 	opened   int
 	early    int
+	voices   map[string]string
 	wg       sync.WaitGroup
 }
 
@@ -89,6 +90,12 @@ func (e *Engine) Opened() int {
 	return e.opened
 }
 
+func (e *Engine) Voice(source string) string {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return e.voices[source]
+}
+
 func (e *Engine) OpenedEarly() int {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -140,6 +147,10 @@ func (e *Engine) serve(conn net.Conn) {
 			streams[id] = &stream{source: frame.Source, target: frame.Target}
 			e.mu.Lock()
 			e.opened++
+			if e.voices == nil {
+				e.voices = make(map[string]string)
+			}
+			e.voices[frame.Source] = frame.Voice
 			if frame.Early {
 				e.early++
 			}

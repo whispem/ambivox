@@ -81,7 +81,12 @@ func (f *fixture) eventually(what string, cond func() bool) {
 
 func (f *fixture) join(room, lang, name string) (*testclient.Client, testclient.Event) {
 	f.t.Helper()
-	client, welcome, err := testclient.Join(f.ctx, f.url, room, lang, name)
+	return f.joinAs(room, lang, "female", name)
+}
+
+func (f *fixture) joinAs(room, lang, voice, name string) (*testclient.Client, testclient.Event) {
+	f.t.Helper()
+	client, welcome, err := testclient.JoinWith(f.ctx, f.url, testclient.Event{"room": room, "lang": lang, "voice": voice, "name": name})
 	if err != nil {
 		f.t.Fatal(err)
 	}
@@ -141,7 +146,10 @@ func TestTranslatedCall(t *testing.T) {
 		t.Errorf("name = %q", welcome.String("name"))
 	}
 
-	bob, welcome := f.join("kitchen", "fr", "Bob")
+	bob, welcome := f.joinAs("kitchen", "fr", "male", "Bob")
+	if welcome.String("voice") != "male" {
+		t.Errorf("voice = %q", welcome.String("voice"))
+	}
 	peer, _ := welcome["peer"].(map[string]any)
 	if peer["id"] != alice.ID || peer["lang"] != "en" || peer["name"] != "Alice Liddell" {
 		t.Errorf("second welcome peer = %v", peer)
@@ -152,6 +160,9 @@ func TestTranslatedCall(t *testing.T) {
 	}
 
 	f.connect(alice, bob)
+	if f.engine.Voice("en") != "female" || f.engine.Voice("fr") != "male" {
+		t.Errorf("voices opened: en %q, fr %q", f.engine.Voice("en"), f.engine.Voice("fr"))
+	}
 	f.talk(alice, bob, 0xa1, 10)
 	f.talk(bob, alice, 0xb2, 10)
 
@@ -211,26 +222,28 @@ func TestRoomRules(t *testing.T) {
 	f.join("attic", "fr", "Bob")
 
 	refusals := []struct {
-		room, lang, reason string
+		room, lang, voice, reason string
 	}{
-		{"attic", "es", "two participants"},
-		{"cellar", "en", "room limit"},
-		{"bad room!", "en", "room names"},
-		{"attic", "de", "unsupported language"},
+		{"attic", "es", "female", "two participants"},
+		{"cellar", "en", "female", "room limit"},
+		{"bad room!", "en", "female", "room names"},
+		{"attic", "de", "female", "unsupported language"},
+		{"cellar", "en", "robot", "choose a voice"},
+		{"cellar", "en", "", "choose a voice"},
 	}
 	for _, refusal := range refusals {
-		_, _, err := testclient.Join(f.ctx, f.url, refusal.room, refusal.lang, "Eve")
-		if err == nil {
-			t.Fatalf("join(%q, %q) succeeded", refusal.room, refusal.lang)
+		join := testclient.Event{"room": refusal.room, "lang": refusal.lang, "voice": refusal.voice, "name": "Eve"}
+		if _, _, err := testclient.JoinWith(f.ctx, f.url, join); err == nil {
+			t.Fatalf("join(%q, %q, %q) succeeded", refusal.room, refusal.lang, refusal.voice)
 		}
 		client, err := testclient.Dial(f.ctx, f.url)
 		if err != nil {
 			t.Fatal(err)
 		}
-		_ = client.Send(testclient.Event{"type": "join", "room": refusal.room, "lang": refusal.lang})
+		_ = client.Send(testclient.Event{"type": "join", "room": refusal.room, "lang": refusal.lang, "voice": refusal.voice})
 		event := f.wait(client, "error")
 		if !strings.Contains(event.String("message"), refusal.reason) {
-			t.Errorf("join(%q, %q): %q lacks %q", refusal.room, refusal.lang, event.String("message"), refusal.reason)
+			t.Errorf("join(%q, %q, %q): %q lacks %q", refusal.room, refusal.lang, refusal.voice, event.String("message"), refusal.reason)
 		}
 		if code, err := client.WaitClosed(f.ctx); err != nil || code != websocket.StatusPolicyViolation {
 			t.Errorf("close code = %v, %v", code, err)

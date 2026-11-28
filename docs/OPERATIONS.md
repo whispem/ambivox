@@ -249,10 +249,14 @@ models/
   tc-en-fr.gguf  tc-en-es.gguf  tc-en-it.gguf
   tc-fr-en.gguf  tc-it-en.gguf  es-en.gguf
   tc-itc-itc.gguf                      French, Spanish and Italian among themselves
-  vits-piper-en_US-ryan-medium/        one Piper voice per language
+  vits-piper-en_US-amy-medium/         a female and a male Piper voice per language
+  vits-piper-en_US-ryan-medium/
+  vits-piper-fr_FR-siwis-medium/
   vits-piper-fr_FR-tom-medium/
+  vits-piper-es_ES-sharvard-medium/    female speaker of a two-speaker voice
   vits-piper-es_ES-davefx-medium/
   vits-piper-it_IT-paola-medium/
+  vits-piper-it_IT-riccardo-x_low/     lower quality: the only male Italian Piper voice
 ```
 
 `make models` builds this layout, through `scripts/setup-sussurro.sh`; in

@@ -102,7 +102,7 @@ void test_engine_pipeline() {
     float * pcm = nullptr;
     size_t n = 0;
     int rate = 0;
-    CHECK(ambivox_synthesize(engine, "Hello, world", "en", &pcm, &n, &rate) == AMBIVOX_OK);
+    CHECK(ambivox_synthesize(engine, "Hello, world", "en", "female", &pcm, &n, &rate) == AMBIVOX_OK);
     CHECK(n > 0 && rate == 22050);
 
     const std::vector<float> heard = resample_linear(std::vector<float>(pcm, pcm + n), rate, AMBIVOX_ASR_SAMPLE_RATE);
@@ -151,6 +151,14 @@ void test_engine_errors() {
     CHECK(std::strstr(ambivox_last_error(), "xx") != nullptr);
 
     CHECK(ambivox_translate(engine, nullptr, "en", "fr", &out) == AMBIVOX_ERR_ARGUMENT);
+
+    float * pcm = nullptr;
+    size_t n = 0;
+    int rate = 0;
+    CHECK(ambivox_synthesize(engine, "hello", "en", "robot", &pcm, &n, &rate) == AMBIVOX_ERR_UNSUPPORTED);
+    CHECK(std::strstr(ambivox_last_error(), "robot") != nullptr);
+    CHECK(ambivox_synthesize(engine, "hello", "en", nullptr, &pcm, &n, &rate) == AMBIVOX_OK);
+    ambivox_free(pcm);
     CHECK(ambivox_transcribe(nullptr, nullptr, 0, "en", &out) == AMBIVOX_ERR_ARGUMENT);
 
     CHECK(ambivox_transcribe(engine, nullptr, 0, "en", &out) == AMBIVOX_OK);
