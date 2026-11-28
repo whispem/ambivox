@@ -22,6 +22,10 @@
   protocol stays internal. The tests now fail when an option, a variable, a
   metric or an endpoint and its documentation disagree.
 - `-version` is documented with the other server options.
+- `make soak` holds calls one after another for an hour (`SOAK` sets
+  another duration) and fails if memory, goroutines or the time to the
+  translated voice keep growing, or if a call loses anything or leaves
+  anything behind.
 
 ## 0.9.0
 

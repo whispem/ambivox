@@ -43,9 +43,15 @@ type harness struct {
 	bin    string
 	dir    string
 	server *httptest.Server
+	engine *exec.Cmd
 }
 
 func start(t *testing.T) *harness {
+	t.Helper()
+	return startFor(t, 90*time.Second)
+}
+
+func startFor(t *testing.T, timeout time.Duration) *harness {
 	t.Helper()
 	bin := os.Getenv("AMBIVOX_MEDIA_BIN")
 	if bin == "" {
@@ -60,7 +66,7 @@ func start(t *testing.T) *harness {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	socket := filepath.Join(dir, "media.sock")
 
 	engine := exec.CommandContext(ctx, bin, "serve", "--socket", socket, "--backend", "sim")
@@ -96,7 +102,7 @@ func start(t *testing.T) *harness {
 		os.RemoveAll(dir)
 	})
 
-	h := &harness{t: t, ctx: ctx, bin: bin, dir: dir, server: server}
+	h := &harness{t: t, ctx: ctx, bin: bin, dir: dir, server: server, engine: engine}
 	h.eventually("the media engine", func() bool {
 		conn, err := net.Dial("unix", socket)
 		if err == nil {
