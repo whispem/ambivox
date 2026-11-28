@@ -1,5 +1,10 @@
 # ambivox
 
+[![ci](https://github.com/whispem/ambivox/actions/workflows/ci.yml/badge.svg)](https://github.com/whispem/ambivox/actions/workflows/ci.yml)
+[![images](https://github.com/whispem/ambivox/actions/workflows/images.yml/badge.svg)](https://github.com/whispem/ambivox/actions/workflows/images.yml)
+[![release](https://img.shields.io/github/v/release/whispem/ambivox)](https://github.com/whispem/ambivox/releases/latest)
+[![license](https://img.shields.io/github/license/whispem/ambivox)](LICENSE)
+
 Voice calls where each person speaks their own language and hears the other in
 theirs — self-hosted, with no cloud service in the loop.
 
