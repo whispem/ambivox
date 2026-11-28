@@ -70,8 +70,8 @@ to other machines. Each image holds the licences of what it was built from in
 
 `AMBIVOX_ACCESS_KEY`, `AMBIVOX_INVITE_TTL`, `AMBIVOX_ECHO_GUARD`,
 `AMBIVOX_PROFILE`, `AMBIVOX_WHISPER` and `AMBIVOX_TRANSLATOR` can go in `.env`
-too; other settings from the table below are passed through `compose.yaml` the
-same way.
+too; other settings from the tables below are passed through `compose.yaml` the
+same way, in the `environment` of the `server` or `media` service.
 `AMBIVOX_BACKEND=sim` runs the simulated backend, which needs no models.
 
 ### Without Docker
@@ -222,19 +222,22 @@ Every flag has an environment variable; flags win.
 
 ### ambivox-media
 
-| Flag | Default | Meaning |
-|---|---|---|
-| `--socket` | `/tmp/ambivox-media.sock` | socket to listen on (replaced if it exists) |
-| `--backend` | `sim` | `sim` or `sussurro` |
-| `--models` | none | model directory, required by `sussurro` |
-| `--workers` | `2` | utterances interpreted in parallel |
-| `--threads` | cores ÷ workers, at most 8 | threads each model may use |
-| `--bitrate` | `32000` | Opus bitrate of translated speech |
-| `--partials-ms` | `800` | how often live captions are refreshed while someone speaks; `0` turns them off |
-| `--early-words` | `8` | in headphones mode, how many settled words are spoken before the sentence ends when no comma comes first |
-| `--profile` | `balanced` | models to use: `light`, `balanced` or `quality` (see [Model directory](#model-directory)) |
-| `--whisper` | from the profile | recognition model, `ggml-NAME.bin` in the model directory |
-| `--translator` | from the profile | translation model: `opus` for the per-pair models, or `NAME.gguf` in the model directory, run with llama.cpp |
+Every flag has an environment variable; flags win, and an empty variable
+counts as unset.
+
+| Flag | Environment | Default | Meaning |
+|---|---|---|---|
+| `--socket` | `AMBIVOX_MEDIA_SOCKET` | `/tmp/ambivox-media.sock` | socket to listen on (replaced if it exists); the server's `-media-socket` reads the same variable |
+| `--backend` | `AMBIVOX_BACKEND` | `sussurro` if built with it, else `sim` | `sim` or `sussurro` |
+| `--models` | `AMBIVOX_MODELS` | none | model directory, required by `sussurro`; the setup script reads the same variable |
+| `--workers` | `AMBIVOX_WORKERS` | `2` | utterances interpreted in parallel |
+| `--threads` | `AMBIVOX_THREADS` | cores ÷ workers, at most 8 | threads each model may use |
+| `--bitrate` | `AMBIVOX_BITRATE` | `32000` | Opus bitrate of translated speech |
+| `--partials-ms` | `AMBIVOX_PARTIALS_MS` | `800` | how often live captions are refreshed while someone speaks; `0` turns them off |
+| `--early-words` | `AMBIVOX_EARLY_WORDS` | `8` | in headphones mode, how many settled words are spoken before the sentence ends when no comma comes first |
+| `--profile` | `AMBIVOX_PROFILE` | `balanced` | models to use: `light`, `balanced` or `quality` (see [Model directory](#model-directory)) |
+| `--whisper` | `AMBIVOX_WHISPER` | from the profile | recognition model, `ggml-NAME.bin` in the model directory |
+| `--translator` | `AMBIVOX_TRANSLATOR` | from the profile | translation model: `opus` for the per-pair models, or `NAME.gguf` in the model directory, run with llama.cpp |
 
 Budget roughly `workers × threads` cores for inference; by default the workers
 share the cores. With two participants talking in turn, one worker is busy at a

@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Every option of `ambivox-media` has an environment variable, as the
+  server's do, the flag winning: `AMBIVOX_MEDIA_SOCKET` (the same one the
+  server reads), `AMBIVOX_BACKEND`, `AMBIVOX_MODELS` (the same one the setup
+  script reads), `AMBIVOX_PROFILE`, `AMBIVOX_WHISPER`, `AMBIVOX_TRANSLATOR`,
+  `AMBIVOX_WORKERS`, `AMBIVOX_THREADS`, `AMBIVOX_BITRATE`,
+  `AMBIVOX_PARTIALS_MS` and `AMBIVOX_EARLY_WORDS`. `compose.yaml` passes the
+  engine's settings that way.
+- `--backend` defaults to `sussurro` when `ambivox-media` is built with it,
+  `sim` otherwise.
+
 ## 0.9.0
 
 - Each participant picks the voice of their translation, female or male, when

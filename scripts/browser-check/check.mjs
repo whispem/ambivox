@@ -36,7 +36,7 @@ const wav = join(dir, 'hello.wav');
 execFileSync(mediaBin, ['synth', '--text', 'hello world', '--lang', 'en', '--wav', wav]);
 
 const children = [
-  spawn(mediaBin, ['serve', '--socket', socket], { stdio: 'ignore' }),
+  spawn(mediaBin, ['serve', '--socket', socket, '--backend', 'sim'], { stdio: 'ignore' }),
   spawn(
     serverBin,
     [

@@ -63,7 +63,7 @@ func start(t *testing.T) *harness {
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	socket := filepath.Join(dir, "media.sock")
 
-	engine := exec.CommandContext(ctx, bin, "serve", "--socket", socket)
+	engine := exec.CommandContext(ctx, bin, "serve", "--socket", socket, "--backend", "sim")
 	engine.Stderr = os.Stderr
 	if err := engine.Start(); err != nil {
 		t.Fatal(err)

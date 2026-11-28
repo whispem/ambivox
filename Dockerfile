@@ -69,6 +69,7 @@ LABEL org.opencontainers.image.source="https://github.com/whispem/ambivox" \
 ENV LD_LIBRARY_PATH=/usr/local/lib/ambivox \
     AMBIVOX_LISTEN=:8443 \
     AMBIVOX_MEDIA_SOCKET=/run/ambivox/media.sock \
+    AMBIVOX_MODELS=/models \
     AMBIVOX_DATA_DIR=/data \
     AMBIVOX_TLS_SELF_SIGNED=1 \
     AMBIVOX_UDP_PORT=8443

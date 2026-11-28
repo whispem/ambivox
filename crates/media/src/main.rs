@@ -45,11 +45,34 @@ sentence ends, when no comma comes first (default 8).
 recognition, translation and synthesis, then reports the word error rate, chrF
 against the reference translation, and how long each step took. Each sentence is
 spoken by the engine's own voice, unless --recordings holds a file named ID.wav.
+`--backend` defaults to sussurro when the binary is built with it, sim otherwise.
+
+Each option of serve can also come from the environment, the flag winning:
+AMBIVOX_MEDIA_SOCKET, AMBIVOX_BACKEND, AMBIVOX_MODELS, AMBIVOX_PROFILE,
+AMBIVOX_WHISPER, AMBIVOX_TRANSLATOR, AMBIVOX_WORKERS, AMBIVOX_THREADS,
+AMBIVOX_BITRATE, AMBIVOX_PARTIALS_MS and AMBIVOX_EARLY_WORDS. The other
+commands read the ones they take. An empty variable counts as unset.
 ";
 
 type Failure = Box<dyn std::error::Error>;
 
 const MAX_THREADS: usize = 8;
+
+const DEFAULT_BACKEND: &str = if cfg!(feature = "sussurro") { "sussurro" } else { "sim" };
+
+const ENVIRONMENT: [(&str, &str); 11] = [
+    ("socket", "AMBIVOX_MEDIA_SOCKET"),
+    ("backend", "AMBIVOX_BACKEND"),
+    ("models", "AMBIVOX_MODELS"),
+    ("profile", "AMBIVOX_PROFILE"),
+    ("whisper", "AMBIVOX_WHISPER"),
+    ("translator", "AMBIVOX_TRANSLATOR"),
+    ("workers", "AMBIVOX_WORKERS"),
+    ("threads", "AMBIVOX_THREADS"),
+    ("bitrate", "AMBIVOX_BITRATE"),
+    ("partials-ms", "AMBIVOX_PARTIALS_MS"),
+    ("early-words", "AMBIVOX_EARLY_WORDS"),
+];
 
 const PROFILES: [(&str, &str, &str); 3] =
     [("light", "base", "opus"), ("balanced", "small", "opus"), ("quality", "large-v3-turbo", "translategemma-12b")];
@@ -59,13 +82,18 @@ struct Args {
 }
 
 impl Args {
-    fn parse(args: impl Iterator<Item = String>) -> Result<Self, Failure> {
+    fn parse(args: impl Iterator<Item = String>, env: impl Fn(&str) -> Option<String>) -> Result<Self, Failure> {
         let mut values = HashMap::new();
         let mut args = args.peekable();
         while let Some(flag) = args.next() {
             let name = flag.strip_prefix("--").ok_or_else(|| format!("unexpected argument: {flag}"))?;
             let value = args.next().ok_or_else(|| format!("missing value for --{name}"))?;
             values.insert(name.to_string(), value);
+        }
+        for (name, variable) in ENVIRONMENT {
+            if let Some(value) = env(variable).filter(|value| !value.is_empty()) {
+                values.entry(name.to_string()).or_insert(value);
+            }
         }
         Ok(Self { values })
     }
@@ -105,7 +133,7 @@ impl Args {
     }
 
     fn engine(&self) -> Result<Engine, Failure> {
-        let backend = self.get("backend").unwrap_or("sim");
+        let backend = self.set("backend").unwrap_or(DEFAULT_BACKEND);
         let (whisper, translator) = self.models()?;
         let options = Options {
             model_dir: self.get("models").map(Path::new),
@@ -264,12 +292,14 @@ fn main() -> ExitCode {
     let mut argv = std::env::args().skip(1);
     let command = argv.next().unwrap_or_default();
     let result = match command.as_str() {
-        "serve" | "synth" | "listen" | "bench" => Args::parse(argv).and_then(|args| match command.as_str() {
-            "serve" => serve(&args),
-            "synth" => synth(&args),
-            "bench" => run_bench(&args),
-            _ => listen(&args),
-        }),
+        "serve" | "synth" | "listen" | "bench" => {
+            Args::parse(argv, |name| std::env::var(name).ok()).and_then(|args| match command.as_str() {
+                "serve" => serve(&args),
+                "synth" => synth(&args),
+                "bench" => run_bench(&args),
+                _ => listen(&args),
+            })
+        }
         "info" => {
             info();
             Ok(())
@@ -294,7 +324,30 @@ mod tests {
     use super::*;
 
     fn args(list: &[&str]) -> Args {
-        Args::parse(list.iter().map(|s| s.to_string())).unwrap()
+        Args::parse(list.iter().map(|s| s.to_string()), |_| None).unwrap()
+    }
+
+    #[test]
+    fn options_fall_back_to_the_environment() {
+        let env = |name: &str| match name {
+            "AMBIVOX_PROFILE" => Some("quality".to_string()),
+            "AMBIVOX_WHISPER" => Some(String::new()),
+            "AMBIVOX_MEDIA_SOCKET" => Some("/run/media.sock".to_string()),
+            "AMBIVOX_THREADS" => Some("3".to_string()),
+            _ => None,
+        };
+        let parsed = Args::parse(["--threads", "5"].iter().map(|s| s.to_string()), env).unwrap();
+        assert_eq!(parsed.models().unwrap(), ("large-v3-turbo", "translategemma-12b"));
+        assert_eq!(parsed.get("socket"), Some("/run/media.sock"));
+        assert_eq!(parsed.threads().unwrap(), 5);
+    }
+
+    #[test]
+    fn every_serve_option_has_a_variable() {
+        for (name, variable) in ENVIRONMENT {
+            assert!(USAGE.contains(&format!("--{name}")), "usage lacks --{name}");
+            assert!(USAGE.contains(variable), "usage lacks {variable}");
+        }
     }
 
     #[test]
