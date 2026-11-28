@@ -343,6 +343,25 @@ mod tests {
     }
 
     #[test]
+    fn the_options_match_the_docs() {
+        let docs = include_str!("../../../docs/OPERATIONS.md");
+        let section = &docs[docs.find("### ambivox-media").unwrap()..docs.find("### Model directory").unwrap()];
+        let mut documented: Vec<(&str, &str)> = section
+            .lines()
+            .filter_map(|line| {
+                let cells: Vec<&str> = line.split('|').collect();
+                let flag = cells.get(1)?.trim().strip_prefix("`--")?.strip_suffix('`')?;
+                let variable = cells.get(2)?.trim().trim_matches('`');
+                Some((flag, variable))
+            })
+            .collect();
+        let mut options = ENVIRONMENT.to_vec();
+        documented.sort();
+        options.sort();
+        assert_eq!(documented, options, "the ambivox-media table of docs/OPERATIONS.md");
+    }
+
+    #[test]
     fn every_serve_option_has_a_variable() {
         for (name, variable) in ENVIRONMENT {
             assert!(USAGE.contains(&format!("--{name}")), "usage lacks --{name}");

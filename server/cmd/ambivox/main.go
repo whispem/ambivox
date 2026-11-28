@@ -63,17 +63,43 @@ func env(name, fallback string) string {
 
 func parseFlags(args []string) (options, error) {
 	var o options
+	fs, err := newFlagSet(&o)
+	if err != nil {
+		return o, err
+	}
+	if err := fs.Parse(args); err != nil {
+		return o, err
+	}
+	if fs.NArg() > 0 {
+		return o, fmt.Errorf("unexpected argument: %s", fs.Arg(0))
+	}
+	if (o.tlsCert == "") != (o.tlsKey == "") {
+		return o, errors.New("-tls-cert and -tls-key must be given together")
+	}
+	if o.selfSigned && o.tlsCert != "" {
+		return o, errors.New("-tls-self-signed and -tls-cert are mutually exclusive")
+	}
+	if o.udpPort > 65535 || (o.udpPort != 0 && o.udpPorts != "") {
+		return o, errors.New("-udp-port takes one port and excludes -udp-ports")
+	}
+	if o.inviteTTL <= 0 {
+		return o, errors.New("-invite-ttl must be positive")
+	}
+	return o, nil
+}
+
+func newFlagSet(o *options) (*flag.FlagSet, error) {
 	maxRooms, err := strconv.Atoi(env("AMBIVOX_MAX_ROOMS", "100"))
 	if err != nil {
-		return o, fmt.Errorf("AMBIVOX_MAX_ROOMS: %w", err)
+		return nil, fmt.Errorf("AMBIVOX_MAX_ROOMS: %w", err)
 	}
 	udpPort, err := strconv.ParseUint(env("AMBIVOX_UDP_PORT", "0"), 10, 16)
 	if err != nil {
-		return o, fmt.Errorf("AMBIVOX_UDP_PORT: %w", err)
+		return nil, fmt.Errorf("AMBIVOX_UDP_PORT: %w", err)
 	}
 	inviteTTL, err := time.ParseDuration(env("AMBIVOX_INVITE_TTL", "24h"))
 	if err != nil {
-		return o, fmt.Errorf("AMBIVOX_INVITE_TTL: %w", err)
+		return nil, fmt.Errorf("AMBIVOX_INVITE_TTL: %w", err)
 	}
 	o.accessKey = os.Getenv("AMBIVOX_ACCESS_KEY")
 
@@ -98,25 +124,7 @@ func parseFlags(args []string) (options, error) {
 	fs.StringVar(&o.logLevel, "log-level", env("AMBIVOX_LOG_LEVEL", "info"), "debug, info, warn or error")
 	fs.StringVar(&o.logFormat, "log-format", env("AMBIVOX_LOG_FORMAT", "text"), "text or json")
 	fs.BoolVar(&o.showVersion, "version", false, "print the version and exit")
-	if err := fs.Parse(args); err != nil {
-		return o, err
-	}
-	if fs.NArg() > 0 {
-		return o, fmt.Errorf("unexpected argument: %s", fs.Arg(0))
-	}
-	if (o.tlsCert == "") != (o.tlsKey == "") {
-		return o, errors.New("-tls-cert and -tls-key must be given together")
-	}
-	if o.selfSigned && o.tlsCert != "" {
-		return o, errors.New("-tls-self-signed and -tls-cert are mutually exclusive")
-	}
-	if o.udpPort > 65535 || (o.udpPort != 0 && o.udpPorts != "") {
-		return o, errors.New("-udp-port takes one port and excludes -udp-ports")
-	}
-	if o.inviteTTL <= 0 {
-		return o, errors.New("-invite-ttl must be positive")
-	}
-	return o, nil
+	return fs, nil
 }
 
 func splitList(s string) []string {

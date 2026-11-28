@@ -1104,6 +1104,18 @@ mod tests {
     }
 
     #[test]
+    fn the_engine_counters_match_the_docs() {
+        let json = Stats::default().to_json();
+        let mut served: Vec<&str> = json.split('"').skip(1).step_by(2).collect();
+        let docs = include_str!("../../../docs/OPERATIONS.md");
+        let paragraph = &docs[docs.find("`ambivox_engine_`:").unwrap()..docs.find("Worth alerting").unwrap()];
+        let mut documented: Vec<&str> = paragraph.split('`').skip(3).step_by(2).collect();
+        served.sort();
+        documented.sort();
+        assert_eq!(served, documented, "the engine counters of docs/OPERATIONS.md");
+    }
+
+    #[test]
     fn packet_file_helpers_agree_with_the_pipeline() {
         let engine = Engine::sim();
         let packets = spoken(&engine, "voice", "en");

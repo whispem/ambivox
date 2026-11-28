@@ -219,6 +219,7 @@ Every flag has an environment variable; flags win.
 | `-echo-guard` | `AMBIVOX_ECHO_GUARD=0` disables | on | silence a speaker while their translation plays |
 | `-log-level` | `AMBIVOX_LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error` |
 | `-log-format` | `AMBIVOX_LOG_FORMAT` | `text` | `text` or `json` |
+| `-version` | | | print the version and exit |
 
 ### ambivox-media
 

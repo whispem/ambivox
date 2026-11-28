@@ -5,8 +5,12 @@ import (
 	"encoding/json"
 	"io"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -134,6 +138,83 @@ func TestEndpoints(t *testing.T) {
 			t.Errorf("/metrics lacks %q", line)
 		}
 	}
+
+	served := map[string]bool{}
+	for line := range strings.SplitSeq(body, "\n") {
+		if fields := strings.Fields(line); len(fields) == 4 && fields[1] == "TYPE" && !strings.HasPrefix(fields[2], "ambivox_engine_") {
+			served[fields[2]] = true
+		}
+	}
+	documented := map[string]bool{}
+	for _, name := range documentedNames(t, "Server:", "Engine counters", "ambivox_") {
+		documented[name] = true
+		if !served[name] {
+			t.Errorf("OPERATIONS.md documents %s, which /metrics does not serve", name)
+		}
+	}
+	for name := range served {
+		if !documented[name] {
+			t.Errorf("%s is missing from OPERATIONS.md", name)
+		}
+	}
+
+	_, body = get(t, server.URL+"/config")
+	var keys map[string]any
+	if err := json.Unmarshal([]byte(body), &keys); err != nil {
+		t.Fatal(err)
+	}
+	if got := slices.Sorted(maps.Keys(keys)); !slices.Equal(got, []string{"accessKey", "backend", "inviteOnly", "languages", "mediaConnected"}) {
+		t.Errorf("/config keys = %v", got)
+	}
+
+	for _, endpoint := range documentedNames(t, "## Endpoints", "## Metrics", "/") {
+		method, path := http.MethodGet, endpoint
+		if before, after, ok := strings.Cut(endpoint, " "); ok {
+			method, path = before, after
+		}
+		req, _ := http.NewRequest(method, server.URL+path, nil)
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode == http.StatusNotFound || resp.StatusCode == http.StatusMethodNotAllowed {
+			t.Errorf("OPERATIONS.md documents %s, which answers %d", endpoint, resp.StatusCode)
+		}
+	}
+}
+
+func documentedNames(t *testing.T, from, to, prefix string) []string {
+	t.Helper()
+	docs, err := os.ReadFile("../../../docs/OPERATIONS.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	section := string(docs)
+	section = section[strings.Index(section, from):]
+	section = section[:strings.Index(section, to)]
+	var names []string
+	for line := range strings.SplitSeq(section, "\n") {
+		cells := strings.Split(line, "|")
+		if len(cells) < 3 {
+			continue
+		}
+		for _, match := range regexp.MustCompile("`([^`]+)`").FindAllStringSubmatch(cells[1], -1) {
+			name := match[1]
+			if _, path, ok := strings.Cut(name, " "); ok {
+				if !strings.HasPrefix(path, prefix) {
+					continue
+				}
+			} else if !strings.HasPrefix(name, prefix) {
+				continue
+			}
+			names = append(names, name)
+		}
+	}
+	if len(names) == 0 {
+		t.Fatalf("OPERATIONS.md: nothing found between %q and %q", from, to)
+	}
+	return names
 }
 
 func TestCrossOriginWebSocketsAreRefused(t *testing.T) {

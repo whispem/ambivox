@@ -16,6 +16,12 @@
   only when that size covers them. `AMBIVOX_ABI_VERSION` and
   `ambivox_abi_version()` name the ABI, which changes only when it breaks; it
   is 1.
+- `docs/STABILITY.md` says what stays compatible from 1.0 on: the signalling
+  WebSocket, the HTTP endpoints, the options and variables, the metrics, the
+  model and data directories, the C ABI and the Docker images. The engine
+  protocol stays internal. The tests now fail when an option, a variable, a
+  metric or an endpoint and its documentation disagree.
+- `-version` is documented with the other server options.
 
 ## 0.9.0
 

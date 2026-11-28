@@ -186,6 +186,7 @@ compose.yaml       The media engine and the server for Docker, plus the model se
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — how audio flows and why it is built this way
 - [docs/PROTOCOL.md](docs/PROTOCOL.md) — the server ↔ media engine wire format and the signalling messages
 - [docs/OPERATIONS.md](docs/OPERATIONS.md) — local network setup, privacy, configuration, reverse proxies, metrics, troubleshooting
+- [docs/STABILITY.md](docs/STABILITY.md) — what stays compatible from one version to the next
 
 ## License
 
