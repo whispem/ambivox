@@ -79,8 +79,10 @@ type Hub struct {
 	mu       sync.Mutex
 	rooms    map[string]*Room
 	sessions sync.WaitGroup
+	waiting  chan struct{}
 
 	sessionsTotal *metrics.Counter
+	refused       *metrics.Counter
 	packetsIn     *metrics.Counter
 	packetsDirect *metrics.Counter
 	packetsEngine *metrics.Counter
@@ -158,15 +160,17 @@ func New(cfg Config) (*Hub, error) {
 			webrtc.WithInterceptorRegistry(interceptors),
 			webrtc.WithSettingEngine(settings),
 		),
-		log:   cfg.Logger,
-		ctx:   ctx,
-		stop:  stop,
-		mux:   mux,
-		rooms: make(map[string]*Room),
+		log:     cfg.Logger,
+		ctx:     ctx,
+		stop:    stop,
+		mux:     mux,
+		rooms:   make(map[string]*Room),
+		waiting: make(chan struct{}, roomCapacity*cfg.MaxRooms),
 	}
 
 	m := cfg.Metrics
 	h.sessionsTotal = m.Counter("ambivox_sessions_total", "Signalling sessions accepted.")
+	h.refused = m.Counter("ambivox_sessions_refused_total", "Signalling connections refused because too many were waiting to join.")
 	h.packetsIn = m.Counter("ambivox_rtp_packets_received_total", "RTP packets received from participants.")
 	h.packetsDirect = m.Counter("ambivox_rtp_packets_relayed_total", "Packets relayed untouched between same-language participants.")
 	h.packetsEngine = m.Counter("ambivox_rtp_packets_translated_total", "Packets handed to the media engine.")

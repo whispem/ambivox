@@ -416,6 +416,7 @@ Server:
 |---|---|---|
 | `ambivox_rooms`, `ambivox_peers` | gauge | current load |
 | `ambivox_sessions_total` | counter | signalling sessions accepted |
+| `ambivox_sessions_refused_total` | counter | signalling connections refused because too many were waiting to join |
 | `ambivox_media_connected` | gauge | engine link up (1) or down (0) |
 | `ambivox_media_frames_dropped` | gauge | frames dropped because the engine link was saturated |
 | `ambivox_rtp_packets_received_total` | counter | packets from participants |

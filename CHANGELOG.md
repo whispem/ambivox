@@ -31,6 +31,10 @@
   several users, nobody else can stand in for the engine and receive the
   audio of the calls, even with the default path in `/tmp`. Both processes
   must run as the same user, as they do in Docker.
+- At most twice `-max-rooms` WebSocket connections may wait for their `join`
+  at once; the next ones get HTTP 503 and count in the new
+  `ambivox_sessions_refused_total`. Until now anyone who could reach the port
+  could hold thousands of idle connections open.
 
 ## 0.9.0
 

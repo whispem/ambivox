@@ -81,7 +81,9 @@ same origin as the page unless the server was started with `-allow-origin`.
 {"type": "leave"}
 ```
 
-`join` must be the first message and arrive within ten seconds. Room names are
+`join` must be the first message and arrive within ten seconds. At most twice
+`-max-rooms` connections may be waiting for their `join` at once; beyond that
+the upgrade is refused with HTTP 503. Room names are
 1–64 characters from `A-Z a-z 0-9 _ -`. `lang` is one of `en`, `fr`, `es`, `it`, `de`, `pl`.
 `voice` is `female` or `male`: the voice that speaks this participant's words
 in the other language.

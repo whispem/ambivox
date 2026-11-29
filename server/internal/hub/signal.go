@@ -20,6 +20,22 @@ const (
 // ServeWS runs one signalling session: join, offer/answer, then events until
 // either side hangs up.
 func (h *Hub) ServeWS(w http.ResponseWriter, r *http.Request) {
+	select {
+	case h.waiting <- struct{}{}:
+	default:
+		h.refused.Inc()
+		http.Error(w, "too many connections are waiting to join, try again in a moment", http.StatusServiceUnavailable)
+		return
+	}
+	waiting := true
+	stopWaiting := func() {
+		if waiting {
+			waiting = false
+			<-h.waiting
+		}
+	}
+	defer stopWaiting()
+
 	conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{OriginPatterns: h.cfg.AllowedOrigins})
 	if err != nil {
 		return
@@ -56,6 +72,7 @@ func (h *Hub) ServeWS(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	peer, err := h.join(first.Room, first.Lang, first.Voice, first.Name, first.Token)
+	stopWaiting()
 	if err != nil {
 		reject(err)
 		return

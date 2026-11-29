@@ -350,3 +350,34 @@ func TestCloseEndsSessions(t *testing.T) {
 		t.Error("join after Close succeeded")
 	}
 }
+
+func TestConnectionsWaitingToJoinAreCapped(t *testing.T) {
+	f := setup(t, 1)
+	var idle []*websocket.Conn
+	for range 2 {
+		conn, _, err := websocket.Dial(f.ctx, f.url, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer conn.CloseNow()
+		idle = append(idle, conn)
+	}
+	if _, resp, err := websocket.Dial(f.ctx, f.url, nil); err == nil || resp == nil || resp.StatusCode != 503 {
+		t.Fatalf("third idle connection: %v", err)
+	}
+	f.eventually("the refusal to be counted", func() bool {
+		var out bytes.Buffer
+		_, _ = f.registry.WriteTo(&out)
+		return strings.Contains(out.String(), "ambivox_sessions_refused_total 1\n")
+	})
+
+	idle[0].CloseNow()
+	f.eventually("a free place", func() bool {
+		client, _, err := testclient.JoinWith(f.ctx, f.url, testclient.Event{"room": "lobby", "lang": "en", "voice": "female", "name": "Ana"})
+		if err != nil {
+			return false
+		}
+		client.Close()
+		return true
+	})
+}
