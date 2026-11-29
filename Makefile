@@ -22,7 +22,7 @@ MODEL_ARGS := $(if $(filter sussurro,$(BACKEND)),--models $(MODELS) --profile $(
 # The bundled libopus build predates CMake 4's minimum policy version.
 export CMAKE_POLICY_VERSION_MINIMUM ?= 3.5
 
-.PHONY: all build media server models test test-engine test-rust test-go e2e soak fuzz offline lint check run lan bench browser-check clean
+.PHONY: all build media server models test test-engine test-rust test-go e2e soak fuzz audit offline lint check run lan bench browser-check clean
 
 all: build
 
@@ -60,6 +60,10 @@ soak: media
 fuzz:
 	cd server && $(GO) test -run '^$$' -fuzz FuzzRead -fuzztime $(FUZZTIME) ./internal/protocol/
 	cd server && $(GO) test -run '^$$' -fuzz FuzzCleanName -fuzztime $(FUZZTIME) ./internal/hub/
+
+audit:
+	cd server && govulncheck ./...
+	cargo audit
 
 offline: media
 	cd server && $(GO) test -c -tags e2e -o $(CURDIR)/bin/e2e.test ./e2e/

@@ -49,6 +49,10 @@
   the Rust decoder. Names now lose control characters and bidirectional
   overrides, which could make one participant's name display as another's,
   and invalid UTF-8; cutting a long name no longer leaves a trailing space.
+- A new CI workflow checks the dependencies for known vulnerabilities with
+  `govulncheck` and `cargo audit`, on every push and every Monday, since a
+  flaw can be published without the code changing. `make audit` runs the
+  same locally.
 
 ## 0.9.0
 
