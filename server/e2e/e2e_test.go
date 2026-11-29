@@ -110,6 +110,13 @@ func startFor(t *testing.T, timeout time.Duration) *harness {
 		}
 		return err == nil && link.Connected()
 	})
+	info, err := os.Stat(socket)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if perm := info.Mode().Perm(); perm != 0o600 {
+		t.Fatalf("the engine socket has mode %v, want 0600", perm)
+	}
 	return h
 }
 

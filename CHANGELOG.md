@@ -26,6 +26,11 @@
   another duration) and fails if memory, goroutines or the time to the
   translated voice keep growing, or if a call loses anything or leaves
   anything behind.
+- The engine's socket is created with mode 0600, and the server refuses a
+  socket that another user owns or that is a symbolic link. On a machine with
+  several users, nobody else can stand in for the engine and receive the
+  audio of the calls, even with the default path in `/tmp`. Both processes
+  must run as the same user, as they do in Docker.
 
 ## 0.9.0
 

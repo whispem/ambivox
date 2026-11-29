@@ -7,10 +7,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"net"
+	"os"
 	"sync"
 	"sync/atomic"
+	"syscall"
 	"time"
 
 	"github.com/whispem/ambivox/server/internal/protocol"
@@ -26,6 +29,8 @@ const (
 )
 
 var ErrDisconnected = errors.New("medialink: media engine is not connected")
+
+var processUID = os.Getuid
 
 // Handler receives everything the engine produces for one stream. Calls come
 // from a single goroutine and must not block.
@@ -166,7 +171,27 @@ func (l *Link) run(ctx context.Context) {
 	}
 }
 
+// checkSocket refuses anything at path but a socket owned by this process's
+// user, so that another user cannot stand in for the engine and receive the
+// audio of every call.
+func checkSocket(path string) error {
+	info, err := os.Lstat(path)
+	if err != nil {
+		return err
+	}
+	if info.Mode().Type() != fs.ModeSocket {
+		return fmt.Errorf("%s is not a socket", path)
+	}
+	if stat, ok := info.Sys().(*syscall.Stat_t); ok && int(stat.Uid) != processUID() {
+		return fmt.Errorf("%s belongs to uid %d, not to this process's uid %d", path, stat.Uid, processUID())
+	}
+	return nil
+}
+
 func (l *Link) connect(ctx context.Context) error {
+	if err := checkSocket(l.path); err != nil {
+		return err
+	}
 	dialer := net.Dialer{Timeout: dialTimeout}
 	conn, err := dialer.DialContext(ctx, "unix", l.path)
 	if err != nil {

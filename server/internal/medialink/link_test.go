@@ -4,6 +4,8 @@ import (
 	"context"
 	"io"
 	"log/slog"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -209,4 +211,27 @@ func TestDialBeforeEngineExists(t *testing.T) {
 		t.Fatal(err)
 	}
 	eventually(t, "connection", link.Connected)
+}
+
+func TestRefusesASocketItDoesNotOwn(t *testing.T) {
+	medialink.SetProcessUID(t, os.Getuid()+1)
+	engine := medialinktest.Start(t)
+	link := dial(t, engine.Path)
+	time.Sleep(300 * time.Millisecond)
+	if link.Connected() {
+		t.Fatal("connected to a socket owned by another user")
+	}
+}
+
+func TestRefusesALinkToTheSocket(t *testing.T) {
+	engine := medialinktest.Start(t)
+	alias := filepath.Join(t.TempDir(), "alias.sock")
+	if err := os.Symlink(engine.Path, alias); err != nil {
+		t.Fatal(err)
+	}
+	link := dial(t, alias)
+	time.Sleep(300 * time.Millisecond)
+	if link.Connected() {
+		t.Fatal("connected through a symbolic link")
+	}
 }

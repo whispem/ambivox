@@ -390,8 +390,11 @@ language pair whose models are missing is skipped and named above the table.
 - On a LAN no ICE server is needed. On a host with a public address behind 1:1
   NAT (most cloud instances) set `-public-ip`. Participants behind restrictive
   NATs need a TURN server listed in `-ice-servers`.
-- The Unix socket carries unencrypted audio. Keep it on a filesystem only the
-  two processes can reach.
+- The Unix socket carries unencrypted audio. The engine creates it readable
+  and writable by its own user only, and the server refuses to connect to a
+  socket that belongs to another user or is reached through a symbolic link,
+  so run both processes as the same user. Keep it on a filesystem only they
+  can reach.
 
 ## Endpoints
 
