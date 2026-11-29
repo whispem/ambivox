@@ -308,4 +308,36 @@ mod tests {
         );
         assert!(Frame::Speech { stream: 1, packet: vec![0; MAX_FRAME] }.encode().is_err());
     }
+
+    #[test]
+    fn random_bytes_never_panic_and_what_decodes_reencodes() {
+        let mut seeds: Vec<Vec<u8>> = samples().iter().map(|(_, frame)| frame.encode().unwrap()).collect();
+        seeds.push(vec![0, 0, 0, 5, 0x7f, 0, 0, 0, 0]);
+        let mut state = 0x9e37_79b9_7f4a_7c15_u64;
+        let mut next = move || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state
+        };
+        for round in 0..200_000 {
+            let mut data = seeds[round % seeds.len()].clone();
+            match next() % 4 {
+                0 => data = (0..next() % 80).map(|_| next() as u8).collect(),
+                1 => {
+                    for _ in 0..1 + next() % 4 {
+                        let i = (next() as usize) % data.len();
+                        data[i] = next() as u8;
+                    }
+                }
+                2 => data.truncate((next() as usize) % (data.len() + 1)),
+                _ => data.extend((0..next() % 8).map(|_| next() as u8)),
+            }
+            let Ok(Some(frame)) = Frame::read_from(&mut data.as_slice()) else { continue };
+            let encoded = frame
+                .encode()
+                .unwrap_or_else(|e| panic!("{data:02x?} decodes to {frame:?}, which does not encode: {e}"));
+            assert_eq!(Frame::read_from(&mut encoded.as_slice()).unwrap(), Some(frame), "{data:02x?}");
+        }
+    }
 }

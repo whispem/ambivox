@@ -12,6 +12,7 @@ SOCKET  ?= /tmp/ambivox-media.sock
 SERVER_FLAGS ?=
 BENCH_ARGS ?=
 SOAK    ?= 1h
+FUZZTIME ?= 1m
 
 MEDIA_BIN  := $(CURDIR)/target/release/ambivox-media
 SERVER_BIN := $(CURDIR)/bin/ambivox
@@ -21,7 +22,7 @@ MODEL_ARGS := $(if $(filter sussurro,$(BACKEND)),--models $(MODELS) --profile $(
 # The bundled libopus build predates CMake 4's minimum policy version.
 export CMAKE_POLICY_VERSION_MINIMUM ?= 3.5
 
-.PHONY: all build media server models test test-engine test-rust test-go e2e soak offline lint check run lan bench browser-check clean
+.PHONY: all build media server models test test-engine test-rust test-go e2e soak fuzz offline lint check run lan bench browser-check clean
 
 all: build
 
@@ -55,6 +56,10 @@ e2e: media
 
 soak: media
 	cd server && AMBIVOX_SOAK=$(SOAK) AMBIVOX_MEDIA_BIN=$(MEDIA_BIN) $(GO) test -tags e2e -count=1 -timeout 0 -run TestSoak -v ./e2e/
+
+fuzz:
+	cd server && $(GO) test -run '^$$' -fuzz FuzzRead -fuzztime $(FUZZTIME) ./internal/protocol/
+	cd server && $(GO) test -run '^$$' -fuzz FuzzCleanName -fuzztime $(FUZZTIME) ./internal/hub/
 
 offline: media
 	cd server && $(GO) test -c -tags e2e -o $(CURDIR)/bin/e2e.test ./e2e/

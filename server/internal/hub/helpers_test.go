@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/whispem/ambivox/server/internal/hub"
 )
@@ -51,4 +53,27 @@ func TestCleanName(t *testing.T) {
 			t.Errorf("CleanName(%q) = %q, want %q", in, got, want)
 		}
 	}
+}
+
+func FuzzCleanName(f *testing.F) {
+	for _, seed := range []string{"", "Em", "  Ana   María  ", "👩‍💻 dev", "a\x00b", "\u202eevil", strings.Repeat("é ", 30), "\xff\xfe"} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, name string) {
+		clean := hub.CleanName(name)
+		if !utf8.ValidString(clean) || clean == "" || utf8.RuneCountInString(clean) > 40 {
+			t.Fatalf("CleanName(%q) = %q", name, clean)
+		}
+		if clean != strings.TrimSpace(clean) || strings.Contains(clean, "  ") {
+			t.Fatalf("CleanName(%q) = %q keeps stray spaces", name, clean)
+		}
+		for _, r := range clean {
+			if unicode.IsControl(r) || unicode.Is(unicode.Bidi_Control, r) {
+				t.Fatalf("CleanName(%q) = %q keeps %U", name, clean, r)
+			}
+		}
+		if again := hub.CleanName(clean); again != clean {
+			t.Fatalf("CleanName(%q) = %q, then %q", name, clean, again)
+		}
+	})
 }

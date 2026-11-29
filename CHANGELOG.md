@@ -44,6 +44,11 @@
   only, instead of to any host.
 - The reverse proxy notes show how to keep `/metrics` away from the
   Internet.
+- `make fuzz` runs Go's fuzzer on the engine frame decoder and on the cleaning
+  of participant names, and the Rust tests feed random and mutated frames to
+  the Rust decoder. Names now lose control characters and bidirectional
+  overrides, which could make one participant's name display as another's,
+  and invalid UTF-8; cutting a long name no longer leaves a trailing space.
 
 ## 0.9.0
 

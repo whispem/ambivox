@@ -170,3 +170,32 @@ func TestAppendPreservesPrefix(t *testing.T) {
 		t.Errorf("unexpected output %x", out)
 	}
 }
+
+func FuzzRead(f *testing.F) {
+	for _, sample := range samples() {
+		encoded, err := sample.frame.Append(nil)
+		if err != nil {
+			f.Fatal(err)
+		}
+		f.Add(encoded)
+	}
+	f.Add([]byte{0, 0, 0, 5, 0x7f, 0, 0, 0, 0})
+	f.Add([]byte{0xff, 0xff, 0xff, 0xff})
+	f.Fuzz(func(t *testing.T, data []byte) {
+		frame, err := Read(bytes.NewReader(data))
+		if err != nil {
+			return
+		}
+		encoded, err := frame.Append(nil)
+		if err != nil {
+			t.Fatalf("decoded %+v but cannot encode it: %v", frame, err)
+		}
+		again, err := Read(bytes.NewReader(encoded))
+		if err != nil {
+			t.Fatalf("cannot read back %x: %v", encoded, err)
+		}
+		if reencoded, _ := again.Append(nil); !bytes.Equal(reencoded, encoded) {
+			t.Fatalf("%x reads back as %x", encoded, reencoded)
+		}
+	})
+}

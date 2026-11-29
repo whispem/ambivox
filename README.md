@@ -136,6 +136,7 @@ make run BACKEND=sussurro MODELS=/path/to/sussurro.cpp/models
 | `make test-go` | Wire protocol against the same vectors as Rust, engine link and reconnection, rooms, signalling, HTTP endpoints, with real WebRTC connections and the race detector on. |
 | `make e2e` | Two WebRTC participants, the Go server and the real `ambivox-media` binary: a spoken phrase goes in, live captions grow while it is spoken, and its translation comes out as audio and final captions. |
 | `make soak` | Calls one after another for an hour (`SOAK=10m` for less), each with three exchanges both ways. It fails if a caption is wrong, a frame is dropped, a call leaves anything behind, the server's heap, its goroutines or the engine's memory keep growing, or the time to the translated voice drifts (not part of `make check`). |
+| `make fuzz` | Go's fuzzer on the engine frame decoder and on the cleaning of participant names, one minute each (`FUZZTIME=10m` for longer). Their seeds also run with `make test`, and Rust feeds 200,000 random and mutated frames to its own decoder (not part of `make check`). |
 | `make offline` | The end-to-end calls again, inside a network namespace with nothing but loopback (Linux). It fails if any other interface is up, so a pass shows that a call needs no network beyond the machine. |
 | `make browser-check` | A call started from the actual web client in headless Chrome over self-signed HTTPS: access key, invitation link, a forged link refused, translated captions on both sides (needs Chrome and Node.js; not part of `make check`). |
 
