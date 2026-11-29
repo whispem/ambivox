@@ -107,6 +107,10 @@ func TestEndpoints(t *testing.T) {
 			t.Errorf("%s = %q", header, got)
 		}
 	}
+	host := strings.TrimPrefix(server.URL, "http://")
+	if csp := resp.Header.Get("Content-Security-Policy"); !strings.Contains(csp, "connect-src 'self' ws://"+host+" wss://"+host+";") {
+		t.Errorf("Content-Security-Policy does not keep WebSockets to %s: %q", host, csp)
+	}
 	for _, asset := range []string{"/app.js", "/style.css"} {
 		if resp, _ := get(t, server.URL+asset); resp.StatusCode != 200 {
 			t.Errorf("%s = %d", asset, resp.StatusCode)

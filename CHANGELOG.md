@@ -40,6 +40,8 @@
 - At most 10 wrong access keys a second are checked, from all clients
   together; the others get HTTP 429. The server warns at start-up about an
   access key shorter than 16 characters.
+- The Content-Security-Policy lets the page open WebSockets to its own host
+  only, instead of to any host.
 
 ## 0.9.0
 

@@ -3,16 +3,29 @@ package httpapi
 
 import (
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"net/http"
+	"regexp"
 
 	"github.com/whispem/ambivox/server/internal/hub"
 	"github.com/whispem/ambivox/server/internal/medialink"
 	"github.com/whispem/ambivox/server/internal/metrics"
 )
 
-const contentSecurityPolicy = "default-src 'self'; connect-src 'self' ws: wss:; media-src 'self' blob: mediastream:; img-src 'self' data:; " +
+const contentSecurityPolicy = "default-src 'self'; connect-src 'self'%s; media-src 'self' blob: mediastream:; img-src 'self' data:; " +
 	"base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+
+var plainHost = regexp.MustCompile(`^[A-Za-z0-9.:\[\]-]+$`)
+
+// policy names the page's own host for WebSockets: 'self' covers them in the
+// CSP Level 3 sense, which older Safari versions do not follow.
+func policy(host string) string {
+	if !plainHost.MatchString(host) {
+		return fmt.Sprintf(contentSecurityPolicy, "")
+	}
+	return fmt.Sprintf(contentSecurityPolicy, " ws://"+host+" wss://"+host)
+}
 
 func New(h *hub.Hub, link *medialink.Link, registry *metrics.Registry, static fs.FS) http.Handler {
 	mux := http.NewServeMux()
@@ -46,7 +59,7 @@ func New(h *hub.Hub, link *medialink.Link, registry *metrics.Registry, static fs
 		header := w.Header()
 		header.Set("X-Content-Type-Options", "nosniff")
 		header.Set("Referrer-Policy", "no-referrer")
-		header.Set("Content-Security-Policy", contentSecurityPolicy)
+		header.Set("Content-Security-Policy", policy(r.Host))
 		header.Set("Permissions-Policy", "microphone=(self)")
 		mux.ServeHTTP(w, r)
 	})
