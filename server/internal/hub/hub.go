@@ -80,6 +80,7 @@ type Hub struct {
 	rooms    map[string]*Room
 	sessions sync.WaitGroup
 	waiting  chan struct{}
+	keys     keyAttempts
 
 	sessionsTotal *metrics.Counter
 	refused       *metrics.Counter
@@ -150,6 +151,10 @@ func New(cfg Config) (*Hub, error) {
 		mux = multi
 		settings.SetICEUDPMux(mux)
 		settings.SetNetworkTypes([]webrtc.NetworkType{webrtc.NetworkTypeUDP4})
+	}
+
+	if n := utf8.RuneCountInString(cfg.AccessKey); n > 0 && n < shortAccessKey {
+		cfg.Logger.Warn("the access key is short; anyone who can reach the server may guess it", "characters", n, "advised", shortAccessKey)
 	}
 
 	ctx, stop := context.WithCancel(context.Background())

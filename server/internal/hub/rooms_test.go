@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -250,5 +251,37 @@ func TestHeadphonesReopenStreamsEarlyAndLiftTheEchoGuard(t *testing.T) {
 	f.eventually("plain streams", func() bool { return f.engine.Opened() == 6 })
 	if f.engine.OpenedEarly() != 2 {
 		t.Errorf("%d early streams after headphones were turned off", f.engine.OpenedEarly())
+	}
+}
+
+func TestWrongAccessKeysAreThrottled(t *testing.T) {
+	f := setup(t, 10, func(cfg *hub.Config) { cfg.AccessKey = "a long enough access key" })
+	create := func(key string) int {
+		req := httptest.NewRequest(http.MethodPost, "/rooms", nil)
+		req.Header.Set("Authorization", "Bearer "+key)
+		rec := httptest.NewRecorder()
+		f.hub.CreateRoom(rec, req)
+		return rec.Code
+	}
+	codes := make(chan int, 30)
+	var wrong sync.WaitGroup
+	for range 30 {
+		wrong.Go(func() { codes <- create("guess") })
+	}
+	wrong.Wait()
+	close(codes)
+	counted := map[int]int{}
+	for code := range codes {
+		counted[code]++
+	}
+	if counted[http.StatusUnauthorized] != 10 || counted[http.StatusTooManyRequests] != 20 {
+		t.Errorf("30 wrong keys at once: %v, want 10 refused and 20 throttled", counted)
+	}
+	if code := create("a long enough access key"); code != http.StatusTooManyRequests {
+		t.Errorf("right key while throttled: %d", code)
+	}
+	time.Sleep(time.Second)
+	if code := create("a long enough access key"); code != http.StatusCreated {
+		t.Errorf("right key after the pause: %d", code)
 	}
 }

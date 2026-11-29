@@ -128,7 +128,10 @@ restarts.
 Anyone who can open the page can start a call. To restrict that, set
 `AMBIVOX_ACCESS_KEY`: the page then asks for it before creating a room. Joining
 with an invitation never needs it. The key is read from the environment only,
-so it does not show up in the process list.
+so it does not show up in the process list. Pick at least 16 characters; the
+server warns about a shorter one. It accepts at most 10 wrong keys a second,
+from all clients together, and answers 429 to the others, so a key cannot be
+guessed by sending many at once.
 
 `-open-rooms` turns invitations off and goes back to rooms that anyone can join
 by name, `https://host/#room=kitchen`.

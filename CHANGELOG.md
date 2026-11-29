@@ -37,6 +37,9 @@
   could hold thousands of idle connections open.
 - The privacy notes say that the browser keeps the voice you picked; they
   claimed it stored nothing.
+- At most 10 wrong access keys a second are checked, from all clients
+  together; the others get HTTP 429. The server warns at start-up about an
+  access key shorter than 16 characters.
 
 ## 0.9.0
 
