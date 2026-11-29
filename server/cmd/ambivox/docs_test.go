@@ -112,3 +112,14 @@ func TestOptionsMatchTheDocs(t *testing.T) {
 		}
 	})
 }
+
+func TestTheInstallerInstallsThisRelease(t *testing.T) {
+	script, err := os.ReadFile("../../../scripts/install.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	release := version[:strings.LastIndex(version, ".")]
+	if !strings.Contains(string(script), "\nVERSION=\""+release+"\"\n") {
+		t.Errorf("scripts/install.sh does not install %s", release)
+	}
+}

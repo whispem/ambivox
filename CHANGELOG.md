@@ -53,6 +53,11 @@
   `govulncheck` and `cargo audit`, on every push and every Monday, since a
   flaw can be published without the code changing. `make audit` runs the
   same locally.
+- One command installs ambivox with Docker: `scripts/install.sh` checks that
+  Docker runs, finds the machine's address on the network, downloads the
+  images and the models, starts the services and prints the address to open.
+  It leaves `~/ambivox/ambivox` behind to start, stop, follow the logs, take
+  a new address, update and uninstall. The README now starts from it.
 
 ## 0.9.0
 

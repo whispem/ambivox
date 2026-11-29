@@ -22,6 +22,33 @@ Wi-Fi, a hotspot from a phone, a router with no uplink. Nothing in a call
 leaves the machine that runs it, and the only thing a browser needs is to reach
 that machine.
 
+### With the installer
+
+`scripts/install.sh` does what the rest of this section describes, for
+people who would rather not:
+
+~~~bash
+curl -fsSL https://raw.githubusercontent.com/whispem/ambivox/main/scripts/install.sh | bash
+~~~
+
+It checks that Docker runs, finds the machine's address on the network (the
+interface of the default route), and puts `compose.yaml`, a `.env` and a copy
+of itself named `ambivox` in `~/ambivox` (`AMBIVOX_DIR` for another place). It
+then pulls the images, prepares the models, starts the services and waits for
+`/readyz` before printing the address. `AMBIVOX_HOST` gives the address
+instead of looking for it, and `AMBIVOX_PROFILE` picks the models; settings
+already in `.env`, such as an access key, are kept when it runs again.
+
+| Command | Does |
+|---|---|
+| `~/ambivox/ambivox start` | starts ambivox and prints its address |
+| `~/ambivox/ambivox stop` | stops it |
+| `~/ambivox/ambivox status` | lists the services and their state |
+| `~/ambivox/ambivox logs` | follows the logs |
+| `~/ambivox/ambivox address [IP]` | takes the machine's new address, found again or given, and restarts |
+| `~/ambivox/ambivox update` | installs the latest release, keeping the settings and the models |
+| `~/ambivox/ambivox uninstall` | removes ambivox, its images, models and data, after asking |
+
 ### With Docker
 
 ~~~bash

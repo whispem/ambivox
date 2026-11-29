@@ -30,6 +30,8 @@ version may add to it, a patch version only fixes it.
   fields it was given.
 - **The Docker images and `compose.yaml`**: the image names and tags, the
   volumes and the variables read from `.env`.
+- **The installer**: the one-line command, the `~/ambivox` directory and the
+  commands of `~/ambivox/ambivox`.
 
 ## Not stable
 

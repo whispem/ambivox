@@ -53,28 +53,37 @@ Each one sits on a real boundary:
 
 ## On your local network
 
-All it takes is Docker and the `compose.yaml` file from this repository:
+ambivox runs on one computer of your network (a Mac, a Linux PC, a Raspberry
+Pi 5) and everyone else joins from a browser. Setting it up takes three steps:
 
-~~~bash
-curl -fsSLO https://raw.githubusercontent.com/whispem/ambivox/main/compose.yaml
-echo AMBIVOX_HOST=192.168.1.20 > .env    # this machine's address on your network
-docker compose run --rm models           # once: downloads and prepares the models
-docker compose up
-~~~
+1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+   (on Linux, [Docker Engine](https://docs.docker.com/engine/install/)) and
+   open it once.
+2. Open a terminal (on a Mac: Terminal, in Applications → Utilities), paste
+   this line and press Enter:
 
-Nothing is compiled: ready-made images for x86-64 and arm64 are published with
-every release. Preparing the models downloads a few gigabytes and takes a
-while, but only the first time; after that ambivox needs no Internet at all.
+   ~~~bash
+   curl -fsSL https://raw.githubusercontent.com/whispem/ambivox/main/scripts/install.sh | bash
+   ~~~
 
-On macOS, `ipconfig getifaddr en0` prints that address; on Linux,
-`hostname -I`. Then open `https://192.168.1.20:8443` on any phone or computer
-connected to the same network. The certificate is generated on the spot, so
-each browser asks once whether to trust it. Choose **Start a call**, and send
-the invitation link to the other person.
+   It finds the computer's address on the network, downloads ambivox and its
+   speech models (a few gigabytes, only the first time), starts it and prints
+   the address to open.
+3. Open that address, `https://…:8443`, on any phone or computer connected to
+   the same network. The browser warns once about the certificate, which
+   ambivox made itself: choose *Advanced* then *Proceed* (Chrome), or *Show
+   Details* then *visit this website* (Safari). Choose **Start a call** and
+   send the link to the other person.
+
+After that, `~/ambivox/ambivox stop` and `start` turn it off and on, `address`
+picks up a new network address, `update` moves to the latest release and
+`uninstall` removes everything. Once the models are there, ambivox needs no
+Internet at all.
 
 Invitation links expire after 24 hours. To decide who may start calls at all,
-add `AMBIVOX_ACCESS_KEY=…` to `.env`. Everything about this setup, without
-Docker too, is in [docs/OPERATIONS.md](docs/OPERATIONS.md#on-a-local-network).
+add `AMBIVOX_ACCESS_KEY=…` to `~/ambivox/.env` and run `~/ambivox/ambivox
+start`. Doing all this by hand, or without Docker, is described in
+[docs/OPERATIONS.md](docs/OPERATIONS.md#on-a-local-network).
 
 ## Quick start from source
 
