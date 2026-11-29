@@ -144,8 +144,10 @@ are never written to disk. Names and languages live as long as the call.
 - **The data directory** holds the certificate, its private key and the
   invitation key. Nothing else.
 - **Metrics** are counters and gauges with no labels.
-- **The browser** stores nothing: no cookies, no local storage. The page loads
-  no outside resources, and its Content-Security-Policy forbids them.
+- **The browser** keeps one thing: the voice you picked, in its local
+  storage, so that the next call starts with it. No cookies, nothing else. The
+  page loads no outside resources, and its Content-Security-Policy forbids
+  them.
 - **No network.** The models are downloaded once, at setup. After that the
   media engine and the server never open a connection beyond the machine;
   `make offline` runs complete calls in a network namespace that only has

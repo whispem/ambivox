@@ -35,6 +35,8 @@
   at once; the next ones get HTTP 503 and count in the new
   `ambivox_sessions_refused_total`. Until now anyone who could reach the port
   could hold thousands of idle connections open.
+- The privacy notes say that the browser keeps the voice you picked; they
+  claimed it stored nothing.
 
 ## 0.9.0
 
