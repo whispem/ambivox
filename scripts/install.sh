@@ -8,7 +8,7 @@
 # uninstall. AMBIVOX_PROFILE picks the models (light, balanced or quality).
 set -euo pipefail
 
-VERSION="0.9"
+VERSION="1.0"
 DIR="${AMBIVOX_DIR:-$HOME/ambivox}"
 SOURCE="${AMBIVOX_SOURCE:-https://raw.githubusercontent.com/whispem/ambivox/$VERSION}"
 PORT=8443

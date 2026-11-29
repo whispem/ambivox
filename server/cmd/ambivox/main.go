@@ -28,7 +28,7 @@ import (
 	"github.com/whispem/ambivox/server/web"
 )
 
-var version = "0.9.0"
+var version = "1.0.0"
 
 type options struct {
 	listen      string

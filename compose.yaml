@@ -1,6 +1,6 @@
 name: ambivox
 
-x-image: &image ghcr.io/whispem/ambivox:${AMBIVOX_VERSION:-0.9}
+x-image: &image ghcr.io/whispem/ambivox:${AMBIVOX_VERSION:-1.0}
 
 services:
   media:
@@ -35,7 +35,7 @@ services:
       - data:/data
 
   models:
-    image: ghcr.io/whispem/ambivox:${AMBIVOX_VERSION:-0.9}-models
+    image: ghcr.io/whispem/ambivox:${AMBIVOX_VERSION:-1.0}-models
     profiles: [setup]
     environment:
       AMBIVOX_PROFILE: ${AMBIVOX_PROFILE:-balanced}

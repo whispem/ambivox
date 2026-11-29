@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.0.0
+
+The first stable release: what `docs/STABILITY.md` lists stays compatible
+until 2.0.
 
 - Every option of `ambivox-media` has an environment variable, as the
   server's do, the flag winning: `AMBIVOX_MEDIA_SOCKET` (the same one the
