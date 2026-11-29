@@ -191,6 +191,12 @@ location / {
 }
 ~~~
 
+`/metrics` and `/config` need no key. `/config` is what the page reads to
+know whether to ask for an access key, so it must stay reachable; `/metrics`
+holds only counters, but on a server reachable from the Internet keep it for
+your monitoring. With Caddy, `respond /metrics 404` above `reverse_proxy`
+does that; with nginx, a `location = /metrics { deny all; }` block.
+
 Audio does not go through the proxy: it is UDP straight between each browser
 and ambivox, so open the `-udp-port` in the firewall. If browsers reach the
 machine through an address it does not own itself (a NAT, a container), give

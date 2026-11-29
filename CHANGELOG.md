@@ -42,6 +42,8 @@
   access key shorter than 16 characters.
 - The Content-Security-Policy lets the page open WebSockets to its own host
   only, instead of to any host.
+- The reverse proxy notes show how to keep `/metrics` away from the
+  Internet.
 
 ## 0.9.0
 
